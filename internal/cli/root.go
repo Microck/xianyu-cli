@@ -165,6 +165,7 @@ Examples:
 		a.authCmd(), a.profileCmd(),
 		a.searchCmd(),
 		a.itemCmd(), a.userCmd(), a.meCmd(),
+		a.agentCmd(),
 		a.mcpCmd(),
 		a.configCmd(), a.doctorCmd(), a.cooldownCmd(),
 	)

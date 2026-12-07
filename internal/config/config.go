@@ -58,6 +58,9 @@ type Config struct {
 	// "CNY" both mean no conversion and no network call; any other code needs
 	// the ECB's reference rates.
 	Currency string `toml:"currency,omitempty" json:"currency,omitempty"`
+	// DefaultAgent is the shopping agent `xianyu agent` links when --agent is
+	// absent. Empty means every agent is listed.
+	DefaultAgent string `toml:"default_agent,omitempty" json:"default_agent,omitempty"`
 }
 
 // PriceCurrency is the target currency for prices: empty when the prices stay

@@ -10,6 +10,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/Microck/xianyu-cli/internal/agent"
 	"github.com/Microck/xianyu-cli/internal/config"
 	"github.com/Microck/xianyu-cli/internal/output"
 	"github.com/Microck/xianyu-cli/internal/rates"
@@ -81,6 +82,22 @@ var configKeys = []configKey{
 			return nil
 		},
 	},
+	{
+		name: "default_agent",
+		get:  func(c config.Config) any { return c.DefaultAgent },
+		set: func(c *config.Config, v string) error {
+			if v == "" {
+				c.DefaultAgent = ""
+				return nil
+			}
+			ag, ok := agent.Lookup(v)
+			if !ok {
+				return fmt.Errorf("%q is not an agent. Agents: %s", v, strings.Join(agent.IDs(), ", "))
+			}
+			c.DefaultAgent = ag.ID
+			return nil
+		},
+	},
 }
 
 func lookupConfigKey(name string) (configKey, bool) {
@@ -104,18 +121,20 @@ func (a *App) configCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "config",
 		Short: "Read and write config.toml",
-		Long: `Read and write config.toml. It holds four keys:
+		Long: `Read and write config.toml. It holds five keys:
 
   default_profile   the profile a command acts as when --profile is absent
   request_interval  the gap between two mtop calls ("2s"; floor 350ms)
   proxy             http(s)/socks5(h) proxy for every goofish request, no credentials
   currency          convert prices into this currency ("EUR", "USD", "JPY"; default CNY, no conversion)
+  default_agent     the shopping agent "xianyu agent" links when --agent is absent
 
 Examples:
   xianyu config path
   xianyu config set request_interval 3s
   xianyu config set proxy http://127.0.0.1:8080
   xianyu config set currency EUR
+  xianyu config set default_agent superbuy
   xianyu config get request_interval`,
 	}
 	cmd.AddCommand(
