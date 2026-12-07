@@ -60,7 +60,7 @@ npm i -g @microck/xianyu-cli
 yay -S xianyu-cli-bin
 ```
 
-the homebrew tap ships a cask, and the cask clears the quarantine flag after install because the binary is not notarized by apple. the npm package is `@microck/xianyu-cli`; the command it installs is `xianyu`. its postinstall step downloads the release archive for your platform and checks the checksum before it writes anything.
+the homebrew tap ships a cask, and the cask clears the quarantine flag after install because the binary is not notarized by apple. the npm package is `@microck/xianyu-cli`; the command it installs is `xianyu`. the package runs no install scripts: the binary ships in a platform package such as `@microck/xianyu-cli-linux-x64`, npm installs only the one for your os and cpu, and the wrapper runs it. so the plain command works on npm 12 and with ignore-scripts=true.
 
 ### go install
 

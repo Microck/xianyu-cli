@@ -1,6 +1,6 @@
 {
   "name": "@microck/xianyu-cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Terminal CLI for Xianyu (Goofish)",
   "license": "MIT",
   "author": "Microck",
@@ -14,20 +14,19 @@
   "bin": {
     "xianyu": "cli.cjs"
   },
-  "scripts": {
-    "postinstall": "node install.cjs"
-  },
-  "files": ["cli.cjs", "install.cjs", "LICENSE"],
+  "files": ["cli.cjs", "LICENSE"],
   "engines": {
     "node": ">=22"
   },
-  "os": ["linux", "darwin", "win32"],
-  "cpu": ["x64", "arm64"],
   "publishConfig": {
     "access": "public"
   },
-  "dependencies": {
-    "extract-zip": "2.0.1",
-    "tar": "7.5.22"
+  "optionalDependencies": {
+    "@microck/xianyu-cli-darwin-arm64": "0.1.1",
+    "@microck/xianyu-cli-darwin-x64": "0.1.1",
+    "@microck/xianyu-cli-linux-arm64": "0.1.1",
+    "@microck/xianyu-cli-linux-x64": "0.1.1",
+    "@microck/xianyu-cli-win32-arm64": "0.1.1",
+    "@microck/xianyu-cli-win32-x64": "0.1.1"
   }
 }

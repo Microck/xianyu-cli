@@ -1,5 +1,1 @@
-node_modules/
-xianyu
-xianyu.exe
-.install-*/
-*.tgz
+npm-dist/

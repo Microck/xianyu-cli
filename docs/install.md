@@ -42,9 +42,12 @@ xianyu --version
 ```
 
 The package name and the command differ. Install `@microck/xianyu-cli`, then run
-`xianyu`. The postinstall step downloads the release archive for your platform,
-checks its SHA-256 against `checksums.txt`, and drops the binary beside the
-wrapper. A checksum mismatch fails the install and leaves no binary behind.
+`xianyu`. The package installs no scripts. The binary ships in a separate
+platform package, for example `@microck/xianyu-cli-linux-x64`. npm installs only
+the one that matches your OS and CPU, and the `xianyu` wrapper runs it. This
+works on npm 12 and with `ignore-scripts=true`. If npm skips optional
+dependencies, the wrapper exits with an error that names the platform package it
+expected. Reinstall without `--omit=optional` or `--no-optional`.
 
 ## Arch Linux
 
