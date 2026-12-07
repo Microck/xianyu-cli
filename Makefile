@@ -21,8 +21,11 @@ fmt:
 vet:
 	go vet ./...
 
+# lint pins staticcheck rather than tracking @latest, and lets it fetch the
+# toolchain it needs, so a new staticcheck release cannot fail the lint by
+# requiring a newer Go than go.mod names.
 lint:
-	go run honnef.co/go/tools/cmd/staticcheck@latest ./...
+	GOTOOLCHAIN=auto go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
 
 check: vet lint test
 	test -z "$$(gofmt -l .)"

@@ -20,8 +20,13 @@ jobs:
         run: test -z "$(gofmt -l .)"
       - name: vet
         run: go vet ./...
+      # Pinned, not @latest, so a newer staticcheck cannot silently require a
+      # newer Go than go.mod names. GOTOOLCHAIN=auto lets this one dev tool
+      # fetch the toolchain it needs, without moving the module's own floor.
       - name: staticcheck
-        run: go run honnef.co/go/tools/cmd/staticcheck@latest ./...
+        env:
+          GOTOOLCHAIN: auto
+        run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
       - name: test
         run: go test ./... -count=1
       # The tagged build embeds the pinned session engine, so it must compile on
