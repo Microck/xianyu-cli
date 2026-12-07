@@ -15,3 +15,7 @@ dist/
 # Generated, platform-specific embedded session engines
 /internal/galleton/bundle/*.bin
 /internal/galleton/bundle/payload_*.go
+
+# npm packaging output from scripts/stage-npm.mjs
+npm-dist/
+npm-tarballs/
