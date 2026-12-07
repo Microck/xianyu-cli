@@ -1,0 +1,482 @@
+package cli_test
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/Microck/xianyu-cli/internal/cli"
+	"github.com/Microck/xianyu-cli/internal/testutil"
+)
+
+// harness drives the CLI through its entrypoint against a fake mtop gateway
+// and a fake session engine, with an isolated XDG home.
+type harness struct {
+	t     *testing.T
+	home  string
+	base  string
+	fake  *gateway
+	eng   *testutil.FakeEngine
+	clock *fakeClock
+}
+
+func newHarness(t *testing.T) *harness {
+	t.Helper()
+	home := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, "config"))
+	t.Setenv("XDG_STATE_HOME", filepath.Join(home, "state"))
+	t.Setenv("HOME", home)
+	t.Setenv("XIANYU_PROFILE", "")
+	t.Setenv("XIANYU_CONFIG", "")
+	t.Setenv("XIANYU_PROXY", "")
+	t.Setenv("XIANYU_ERROR_FORMAT", "")
+	t.Setenv("NO_COLOR", "1")
+	for _, k := range []string{"XIANYU_GALLETON_DIR", "XIANYU_GALLETON_URL", "XIANYU_GALLETON_TOKEN_FILE"} {
+		t.Setenv(k, "")
+	}
+	gw := newGateway(t)
+	t.Setenv("XIANYU_BASE_URL", gw.url)
+	eng := testutil.NewFakeEngine()
+	t.Cleanup(eng.Close)
+	eng.CookieHeader = "_m_h5_tk=token_abc; unb=2200000000001; cookie2=real; tracknick=%E5%B0%8F%E7%8E%8B"
+	eng.Upstream = gw.url
+	tokenFile, err := testutil.WriteToken(filepath.Join(home, "engine"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("XIANYU_GALLETON_URL", eng.URL())
+	t.Setenv("XIANYU_GALLETON_TOKEN_FILE", tokenFile)
+	clock := &fakeClock{}
+	restore := cli.UseThrottleClock(clock)
+	t.Cleanup(restore)
+	return &harness{t: t, home: home, base: gw.url, fake: gw, eng: eng, clock: clock}
+}
+
+type result struct {
+	code   int
+	stdout string
+	stderr string
+}
+
+func (h *harness) run(stdin string, args ...string) result {
+	h.t.Helper()
+	var out, errb bytes.Buffer
+	code := cli.Execute("test", args, strings.NewReader(stdin), &out, &errb)
+	return result{code: code, stdout: out.String(), stderr: errb.String()}
+}
+
+func (h *harness) must(stdin string, args ...string) result {
+	h.t.Helper()
+	r := h.run(stdin, args...)
+	if r.code != 0 {
+		h.t.Fatalf("xianyu %s: exit %d\nstdout: %s\nstderr: %s", strings.Join(args, " "), r.code, r.stdout, r.stderr)
+	}
+	return r
+}
+
+// login imports a synthetic cookie export, the way a real browser export would
+// arrive.
+func (h *harness) login(args ...string) result {
+	h.t.Helper()
+	export := `[{"name":"unb","value":"2200000000001","domain":".goofish.com","path":"/"},
+	{"name":"cookie2","value":"real-session","domain":".goofish.com","path":"/"},
+	{"name":"_m_h5_tk","value":"tok_1","domain":".goofish.com","path":"/"},
+	{"name":"tracknick","value":"%E5%B0%8F%E7%8E%8B","domain":".goofish.com","path":"/"}]`
+	return h.must(export, append([]string{"auth", "login", "--cookies-stdin", "--no-service"}, args...)...)
+}
+
+func (h *harness) credentialsFile() string {
+	return filepath.Join(h.home, "config", "xianyu-cli", "credentials.toml")
+}
+
+func decode[T any](t *testing.T, raw string) T {
+	t.Helper()
+	var v T
+	if err := json.Unmarshal([]byte(raw), &v); err != nil {
+		t.Fatalf("output is not the expected json: %v\n%s", err, raw)
+	}
+	return v
+}
+
+func TestLoginImportsIntoTheEngineAndKeepsNoCookies(t *testing.T) {
+	h := newHarness(t)
+	r := h.login()
+	st := decode[map[string]any](t, r.stdout)
+	if st["logged_in"] != true || st["profile"] != "default" || st["user_id"] != "2200000000001" || st["source"] != "galleton" {
+		t.Fatalf("login status %v", st)
+	}
+	// The cookies must not land in credentials.toml.
+	raw, err := os.ReadFile(h.credentialsFile())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, cookie := range []string{"cookie2=real", "unb=2200000000001", "real-session"} {
+		if strings.Contains(string(raw), cookie) {
+			t.Errorf("credentials.toml holds a cookie value: %s", raw)
+		}
+	}
+	if len(h.eng.Puts) != 1 {
+		t.Fatalf("engine got %d imports, want 1", len(h.eng.Puts))
+	}
+	if h.eng.Puts[0]["provider"] != "goofish" {
+		t.Errorf("provider = %v", h.eng.Puts[0]["provider"])
+	}
+	// Import must validate with a real mtop call through the engine.
+	if len(h.fake.calls) == 0 {
+		t.Error("the login did not validate with a goofish call")
+	}
+}
+
+func TestLoginRejectsExportWithoutUnb(t *testing.T) {
+	h := newHarness(t)
+	r := h.run(`[{"name":"cookie2","value":"x","domain":".goofish.com","path":"/"}]`, "auth", "login", "--cookies-stdin", "--no-service")
+	if r.code != 2 {
+		t.Fatalf("exit = %d, want 2 (usage)\n%s", r.code, r.stderr)
+	}
+	if !strings.Contains(r.stderr, "unb") {
+		t.Errorf("error should name the missing cookie: %s", r.stderr)
+	}
+}
+
+func TestSearchUsesTheEngineSigned(t *testing.T) {
+	h := newHarness(t)
+	h.login()
+	r := h.must("", "search", "iphone 15", "--price-to", "3000", "--order", "newest")
+	page := decode[searchOut](t, r.stdout)
+	if len(page.Items) != 1 || page.Items[0].Title != "iPhone 15" || page.Items[0].Price != 2599 {
+		t.Fatalf("page = %+v", page)
+	}
+	sent := h.eng.Sent()
+	if len(sent) == 0 {
+		t.Fatal("nothing reached the engine")
+	}
+	last := sent[len(sent)-1]
+	if last.Query["api"] != "mtop.taobao.idlemtopsearch.pc.search" {
+		t.Errorf("api = %q", last.Query["api"])
+	}
+	if last.Query["sign"] == "" {
+		t.Error("no signature")
+	}
+	if last.Query["appKey"] != "34839810" {
+		t.Errorf("appKey = %q", last.Query["appKey"])
+	}
+	// The signature must verify against the exact body the CLI sent. The fake
+	// engine hands back the decoded form value, which is byte-identical to the
+	// JSON the client signed.
+	// The cookie is `_m_h5_tk=token_abc`, and the signer takes everything
+	// before the first underscore: "token".
+	want := sign(last.Query["t"], "token", last.Form["data"])
+	if last.Query["sign"] != want {
+		t.Errorf("sign = %q, want %q for data %q", last.Query["sign"], want, last.Form["data"])
+	}
+	if !strings.Contains(last.Form["data"], `"priceRange:undefined,3000"`) {
+		// The filter string is inside propValueStr; check the raw body.
+		if !strings.Contains(last.Form["data"], "priceRange:undefined,3000") {
+			t.Errorf("price filter missing from the payload: %s", last.Form["data"])
+		}
+	}
+	if !strings.Contains(last.Form["data"], `"sortField":"create"`) {
+		t.Errorf("sort missing: %s", last.Form["data"])
+	}
+}
+
+func TestSearchBlockedIsExitFiveAndNoRetry(t *testing.T) {
+	h := newHarness(t)
+	h.login()
+	before := len(h.eng.Sent())
+	h.fake.reply = func() (string, []string) { return "RGV587_ERROR::SM::哎哟喂,被挤爆啦,请稍后重试!", nil }
+	r := h.run("", "search", "iphone")
+	if r.code != 5 {
+		t.Fatalf("exit = %d, want 5 (blocked)\n%s", r.code, r.stderr)
+	}
+	if !strings.Contains(r.stderr, "RGV587") {
+		t.Errorf("stderr should explain the block: %s", r.stderr)
+	}
+	if got := len(h.eng.Sent()) - before; got != 1 {
+		t.Errorf("blocked search sent %d requests, want exactly 1 (no retry)", got)
+	}
+}
+
+func TestSearchNeedsASession(t *testing.T) {
+	h := newHarness(t)
+	r := h.run("", "search", "iphone")
+	if r.code != 3 {
+		t.Fatalf("exit = %d, want 3 (auth)\n%s", r.code, r.stderr)
+	}
+	if !strings.Contains(r.stderr, "auth login") {
+		t.Errorf("stderr should point at auth login: %s", r.stderr)
+	}
+}
+
+func TestItemShow(t *testing.T) {
+	h := newHarness(t)
+	h.login()
+	h.fake.detail = true
+	r := h.must("", "item", "42")
+	v := decode[itemOut](t, r.stdout)
+	if v.ID != "42" || v.Condition != "95新" {
+		t.Fatalf("item = %+v", v)
+	}
+	// A URL is accepted too.
+	r = h.must("", "item", "https://www.goofish.com/item?id=42")
+	if decode[itemOut](t, r.stdout).ID != "42" {
+		t.Fatal("url form did not resolve")
+	}
+}
+
+func TestItemRejectsBadID(t *testing.T) {
+	h := newHarness(t)
+	h.login()
+	r := h.run("", "item", "not-an-id")
+	if r.code != 2 {
+		t.Fatalf("exit = %d, want 2\n%s", r.code, r.stderr)
+	}
+}
+
+func TestMeListingsUsesStoredUnb(t *testing.T) {
+	h := newHarness(t)
+	h.login()
+	h.fake.listings = true
+	r := h.must("", "me", "listings")
+	sent := h.eng.Sent()
+	last := sent[len(sent)-1]
+	if last.Query["api"] != "mtop.idle.web.xyh.item.list" {
+		t.Errorf("api = %q", last.Query["api"])
+	}
+	if !strings.Contains(last.Form["data"], `"userId":"2200000000001"`) {
+		t.Errorf("payload missing the stored unb: %s", last.Form["data"])
+	}
+	if !strings.Contains(r.stdout, "我的旧相机") {
+		t.Errorf("stdout = %s", r.stdout)
+	}
+}
+
+func TestAuthStatusBeforeAndAfterLogin(t *testing.T) {
+	h := newHarness(t)
+	st := decode[map[string]any](t, h.must("", "auth", "status").stdout)
+	if st["logged_in"] != false {
+		t.Fatalf("status before login = %v", st)
+	}
+	h.login()
+	st = decode[map[string]any](t, h.must("", "auth", "status").stdout)
+	if st["logged_in"] != true || st["account"] != "小王" {
+		t.Fatalf("status after login = %v", st)
+	}
+}
+
+func TestAuthStatusCheck(t *testing.T) {
+	h := newHarness(t)
+	h.login()
+	r := h.must("", "auth", "status", "--check")
+	st := decode[map[string]any](t, r.stdout)
+	if st["session_valid"] != true || st["logged_in"] != true {
+		t.Fatalf("check status = %v", st)
+	}
+}
+
+func TestAuthLogoutForgetsTheEngineSession(t *testing.T) {
+	h := newHarness(t)
+	h.login()
+	h.must("", "auth", "logout")
+	if len(h.eng.Forgets) == 0 {
+		t.Error("logout did not delete the engine session")
+	}
+	st := decode[map[string]any](t, h.must("", "auth", "status").stdout)
+	if st["logged_in"] != false {
+		t.Errorf("still logged in: %v", st)
+	}
+}
+
+func TestProfileListAndUse(t *testing.T) {
+	h := newHarness(t)
+	h.login("--profile", "work")
+	list := decode[[]map[string]any](t, h.must("", "profile", "list").stdout)
+	if len(list) != 1 || list[0]["name"] != "work" || list[0]["default"] != true {
+		t.Fatalf("list = %v", list)
+	}
+	h.must("", "profile", "use", "work")
+	if !strings.Contains(h.must("", "profile", "list").stdout, `"default": true`) {
+		t.Error("profile use did not stick")
+	}
+	r := h.run("", "profile", "use", "nope")
+	if r.code != 2 {
+		t.Errorf("using an unknown profile should be usage exit 2, got %d", r.code)
+	}
+}
+
+func TestConfigSetAndGet(t *testing.T) {
+	h := newHarness(t)
+	h.must("", "config", "set", "request_interval", "3s")
+	if got := strings.TrimSpace(h.must("", "config", "get", "request_interval").stdout); got != `"3s"` {
+		t.Errorf("get = %s", got)
+	}
+	r := h.run("", "config", "set", "request_interval", "10ms")
+	if r.code != 2 {
+		t.Fatalf("below-floor interval should be usage exit 2, got %d", r.code)
+	}
+	r = h.run("", "config", "set", "request_intervall", "3s")
+	if r.code != 2 {
+		t.Fatalf("unknown key should be usage exit 2, got %d\n%s", r.code, r.stderr)
+	}
+}
+
+func TestErrorFormatJSON(t *testing.T) {
+	h := newHarness(t)
+	r := h.run("", "--error-format", "json", "search", "x")
+	if r.code != 3 {
+		t.Fatalf("exit = %d", r.code)
+	}
+	var env struct {
+		Code     int    `json:"code"`
+		Category string `json:"category"`
+	}
+	if err := json.Unmarshal([]byte(r.stderr), &env); err != nil {
+		t.Fatalf("stderr is not a json envelope: %v\n%s", err, r.stderr)
+	}
+	if env.Code != 3 || env.Category != "auth" {
+		t.Errorf("envelope = %+v", env)
+	}
+}
+
+func TestPrettyOutput(t *testing.T) {
+	h := newHarness(t)
+	h.login()
+	r := h.must("", "search", "iphone", "--format", "pretty")
+	if !strings.Contains(r.stdout, "TITLE") || !strings.Contains(r.stdout, "iPhone 15") {
+		t.Errorf("pretty output = %s", r.stdout)
+	}
+}
+
+func TestJSONLOutput(t *testing.T) {
+	h := newHarness(t)
+	h.login()
+	r := h.must("", "search", "iphone", "--format", "jsonl")
+	for _, line := range strings.Split(strings.TrimSpace(r.stdout), "\n") {
+		if !json.Valid([]byte(line)) {
+			t.Errorf("not json: %q", line)
+		}
+	}
+}
+
+func TestMCPToolsList(t *testing.T) {
+	h := newHarness(t)
+	req := `{"jsonrpc":"2.0","id":1,"method":"tools/list"}` + "\n"
+	r := h.must(req, "mcp")
+	if !strings.Contains(r.stdout, `"search"`) || !strings.Contains(r.stdout, `"item_show"`) {
+		t.Errorf("tools = %s", r.stdout)
+	}
+	// A write tool is withheld with a reason.
+	call := `{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"item_delete","arguments":{}}}` + "\n"
+	r = h.must(call, "mcp")
+	if !strings.Contains(r.stdout, "not offered") {
+		t.Errorf("withheld tool message = %s", r.stdout)
+	}
+}
+
+func TestMCPToolRunsTheCommand(t *testing.T) {
+	h := newHarness(t)
+	h.login()
+	call := `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search","arguments":{"query":"iphone","price_to":3000}}}` + "\n"
+	r := h.must(call, "mcp")
+	if !strings.Contains(r.stdout, "iPhone 15") || !strings.Contains(r.stdout, `"isError":false`) {
+		t.Errorf("tool result = %s", r.stdout)
+	}
+}
+
+func TestCooldownCommand(t *testing.T) {
+	h := newHarness(t)
+	h.login()
+	h.fake.reply = func() (string, []string) { return "RGV587_ERROR::SM::blocked", nil }
+	h.run("", "search", "x")
+	r := h.must("", "cooldown")
+	v := decode[map[string]any](t, r.stdout)
+	if v["blocked"] != true {
+		t.Fatalf("cooldown = %s", r.stdout)
+	}
+	// Once cooling down, a search is refused locally without a request.
+	before := len(h.eng.Sent())
+	rr := h.run("", "search", "x")
+	if rr.code != 5 {
+		t.Errorf("exit = %d, want 5", rr.code)
+	}
+	if len(h.eng.Sent()) != before {
+		t.Error("a request went out during the cooldown")
+	}
+}
+
+func TestVersion(t *testing.T) {
+	h := newHarness(t)
+	r := h.must("", "--version")
+	if !strings.HasPrefix(r.stdout, "xianyu ") {
+		t.Errorf("version = %q", r.stdout)
+	}
+}
+
+// fakeClock jumps forward on every sleep, so the gate's pacing costs no real
+// time and a cooldown can be measured.
+type fakeClock struct{ now int64 }
+
+func (c *fakeClock) Now() time.Time {
+	if c.now == 0 {
+		c.now = time.Now().UnixNano()
+	}
+	return time.Unix(0, c.now)
+}
+
+func (c *fakeClock) Sleep(_ context.Context, d time.Duration) error {
+	if c.now == 0 {
+		c.now = time.Now().UnixNano()
+	}
+	if d > 0 {
+		c.now += int64(d)
+	}
+	return nil
+}
+
+type searchOut struct {
+	Items []struct {
+		ID    string  `json:"id"`
+		Title string  `json:"title"`
+		Price float64 `json:"price"`
+	} `json:"items"`
+	Total int `json:"total"`
+}
+
+// itemOut mirrors what `item` prints: the item's fields at the top level.
+type itemOut struct {
+	ID        string `json:"id"`
+	Condition string `json:"condition"`
+	Sold      bool   `json:"sold,omitempty"`
+}
+
+// TestListingsEmptyPageSucceeds is the regression for the live account with no
+// listings: mtop drops cardList from the answer, so `me listings` used to exit
+// 7 with an api-change error instead of printing an empty page.
+func TestListingsEmptyPageSucceeds(t *testing.T) {
+	h := newHarness(t)
+	h.login()
+	h.fake.emptyListings = true
+
+	r := h.must("", "me", "listings")
+	got := decode[map[string]any](t, r.stdout)
+	if got["id"] != "2200000000001" {
+		t.Errorf("id = %v", got["id"])
+	}
+	if _, ok := got["listings"]; ok {
+		t.Errorf("listings present on an empty page: %v", got["listings"])
+	}
+
+	pretty := h.must("", "me", "listings", "--format", "pretty")
+	if !strings.Contains(pretty.stdout, "0 results") {
+		t.Errorf("pretty output = %q, want it to say 0 results", pretty.stdout)
+	}
+	// user items reads the same answer, so it takes the same path.
+	if r := h.must("", "user", "items", "2200000000001"); r.code != 0 {
+		t.Fatalf("user items exit = %d", r.code)
+	}
+}
