@@ -1,0 +1,2883 @@
+{
+ "ok": true,
+ "ret": [
+  "SUCCESS::调用成功"
+ ],
+ "data": {
+  "resultInfo": {
+   "hasNextPage": true,
+   "searchResControlFields": {
+    "hasItems": true,
+    "numFound": 400000,
+    "nextPage": true
+   }
+  },
+  "resultList": [
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1795235688000",
+         "wantNum": "0",
+         "tag": "freeship",
+         "tagname": "包邮",
+         "id": "1101954509262"
+        }
+       },
+       "exContent": {
+        "itemId": "1101954509262",
+        "title": "商品标题已省略 1101954509262",
+        "area": "山东",
+        "detailParams": {
+         "itemId": "1101954509262",
+         "soldPrice": "580",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "少量磕碰划痕",
+             "type": "gradientImageText",
+             "labelId": "36"
+            }
+           },
+           {
+            "data": {
+             "content": "Apple/苹果",
+             "type": "gradientImageText",
+             "labelId": "38"
+            }
+           },
+           {
+            "data": {
+             "content": "256GB",
+             "type": "gradientImageText",
+             "labelId": "34"
+            }
+           }
+          ]
+         },
+         "r3": {
+          "tagList": [
+           {
+            "data": {
+             "content": "累计降价40%",
+             "type": "gradientImageText",
+             "labelId": "749"
+            }
+           },
+           {
+            "data": {
+             "content": "26人想要",
+             "type": "text",
+             "labelId": "9"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "卖家信用优秀",
+             "type": "gradientImageText",
+             "labelId": "919"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "freeShippingIcon",
+             "type": "img",
+             "labelId": "13"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "580"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1796612508000",
+         "wantNum": "0",
+         "tag": "freeship",
+         "tagname": "包邮",
+         "id": "1106126293683"
+        }
+       },
+       "exContent": {
+        "itemId": "1106126293683",
+        "title": "商品标题已省略 1106126293683",
+        "area": "浙江",
+        "detailParams": {
+         "itemId": "1106126293683",
+         "soldPrice": "1000",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "25分钟前降价",
+             "type": "gradientImageText",
+             "labelId": "756"
+            }
+           }
+          ]
+         },
+         "r3": {
+          "tagList": [
+           {
+            "data": {
+             "content": "累计降价15%",
+             "type": "gradientImageText",
+             "labelId": "749"
+            }
+           },
+           {
+            "data": {
+             "content": "5人想要",
+             "type": "text",
+             "labelId": "9"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "卖家信用优秀",
+             "type": "gradientImageText",
+             "labelId": "919"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "验货宝",
+             "type": "img",
+             "labelId": "472"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "1000"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1794843422000",
+         "wantNum": "0",
+         "tag": "freeship/credit-5",
+         "tagname": "包邮/优秀",
+         "id": "1101790712039"
+        }
+       },
+       "exContent": {
+        "itemId": "1101790712039",
+        "title": "商品标题已省略 1101790712039",
+        "area": "北京",
+        "detailParams": {
+         "itemId": "1101790712039",
+         "soldPrice": "618",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "Apple/苹果",
+             "type": "gradientImageText",
+             "labelId": "38"
+            }
+           },
+           {
+            "data": {
+             "content": "iPhone 15",
+             "type": "gradientImageText",
+             "labelId": "361"
+            }
+           }
+          ]
+         },
+         "r3": {
+          "tagList": [
+           {
+            "data": {
+             "content": "1人想要",
+             "type": "text",
+             "labelId": "9"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "卖家信用优秀",
+             "type": "gradientImageText",
+             "labelId": "919"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "freeShippingIcon",
+             "type": "img",
+             "labelId": "13"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "618"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1796613671000",
+         "wantNum": "0",
+         "tag": "freeship",
+         "tagname": "包邮",
+         "id": "1105003838434"
+        }
+       },
+       "exContent": {
+        "itemId": "1105003838434",
+        "title": "商品标题已省略 1105003838434",
+        "area": "湖南",
+        "detailParams": {
+         "itemId": "1105003838434",
+         "soldPrice": "795",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "28分钟前发布",
+             "type": "gradientImageText",
+             "labelId": "752"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "卖家信用优秀",
+             "type": "gradientImageText",
+             "labelId": "919"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "freeShippingIcon",
+             "type": "img",
+             "labelId": "13"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "795"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1796611987000",
+         "wantNum": "0",
+         "tag": "freeship/credit-5",
+         "tagname": "包邮/优秀",
+         "id": "1104994326350"
+        }
+       },
+       "exContent": {
+        "itemId": "1104994326350",
+        "title": "商品标题已省略 1104994326350",
+        "area": "广西",
+        "detailParams": {
+         "itemId": "1104994326350",
+         "soldPrice": "880",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "56分钟前发布",
+             "type": "gradientImageText",
+             "labelId": "752"
+            }
+           }
+          ]
+         },
+         "r3": {
+          "tagList": [
+           {
+            "data": {
+             "content": "3人想要",
+             "type": "text",
+             "labelId": "9"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "百分百好评",
+             "type": "gradientImageText",
+             "labelId": "750"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "验货宝",
+             "type": "img",
+             "labelId": "472"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "880"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1796612028000",
+         "wantNum": "0",
+         "tag": "freeship",
+         "tagname": "包邮",
+         "id": "1104994358798"
+        }
+       },
+       "exContent": {
+        "itemId": "1104994358798",
+        "title": "商品标题已省略 1104994358798",
+        "area": "广东",
+        "detailParams": {
+         "itemId": "1104994358798",
+         "soldPrice": "650",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "56分钟前发布",
+             "type": "gradientImageText",
+             "labelId": "752"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "百分百好评",
+             "type": "gradientImageText",
+             "labelId": "750"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "freeShippingIcon",
+             "type": "img",
+             "labelId": "13"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "650"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1796613972000",
+         "wantNum": "0",
+         "tag": "freeship/credit-6",
+         "tagname": "包邮/极好",
+         "id": "1104051359336"
+        }
+       },
+       "exContent": {
+        "itemId": "1104051359336",
+        "title": "商品标题已省略 1104051359336",
+        "area": "河南",
+        "detailParams": {
+         "itemId": "1104051359336",
+         "soldPrice": "530",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "23分钟前发布",
+             "type": "gradientImageText",
+             "labelId": "752"
+            }
+           }
+          ]
+         },
+         "r3": {
+          "tagList": [
+           {
+            "data": {
+             "content": "1人想要",
+             "type": "text",
+             "labelId": "9"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "卖家信用极好",
+             "type": "gradientImageText",
+             "labelId": "919"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "freeShippingIcon",
+             "type": "img",
+             "labelId": "13"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "530"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1796553821000",
+         "wantNum": "0",
+         "tag": "freeship",
+         "tagname": "包邮",
+         "id": "1103900271465"
+        }
+       },
+       "exContent": {
+        "itemId": "1103900271465",
+        "title": "商品标题已省略 1103900271465",
+        "area": "广西",
+        "detailParams": {
+         "itemId": "1103900271465",
+         "soldPrice": "718",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "17小时前发布",
+             "type": "gradientImageText",
+             "labelId": "752"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "回复超快",
+             "type": "gradientImageText",
+             "labelId": "750"
+            }
+           }
+          ]
+         },
+         "r5": {
+          "tagList": [
+           {
+            "data": {
+             "content": "nfrIcon",
+             "type": "img",
+             "labelId": "664"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "freeShippingIcon",
+             "type": "img",
+             "labelId": "13"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "718"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1787540852000",
+         "wantNum": "0",
+         "tag": "freeship",
+         "tagname": "包邮",
+         "id": "1076001823566"
+        }
+       },
+       "exContent": {
+        "itemId": "1076001823566",
+        "title": "商品标题已省略 1076001823566",
+        "area": "安徽",
+        "detailParams": {
+         "itemId": "1076001823566",
+         "soldPrice": "640",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "Apple/苹果",
+             "type": "gradientImageText",
+             "labelId": "38"
+            }
+           },
+           {
+            "data": {
+             "content": "iPhone 13",
+             "type": "gradientImageText",
+             "labelId": "361"
+            }
+           }
+          ]
+         },
+         "r3": {
+          "tagList": [
+           {
+            "data": {
+             "content": "累计降价40.00元",
+             "type": "gradientImageText",
+             "labelId": "749"
+            }
+           },
+           {
+            "data": {
+             "content": "67人想要",
+             "type": "text",
+             "labelId": "9"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "回复超快",
+             "type": "gradientImageText",
+             "labelId": "750"
+            }
+           }
+          ]
+         },
+         "r5": {
+          "tagList": [
+           {
+            "data": {
+             "content": "nfrIcon",
+             "type": "img",
+             "labelId": "664"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "freeShippingIcon",
+             "type": "img",
+             "labelId": "13"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "640"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1796613959000",
+         "wantNum": "0",
+         "tag": "freeship",
+         "tagname": "包邮",
+         "id": "1107233772814"
+        }
+       },
+       "exContent": {
+        "itemId": "1107233772814",
+        "title": "商品标题已省略 1107233772814",
+        "area": "广东",
+        "detailParams": {
+         "itemId": "1107233772814",
+         "soldPrice": "656",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "24分钟前发布",
+             "type": "gradientImageText",
+             "labelId": "752"
+            }
+           }
+          ]
+         },
+         "r3": {
+          "tagList": [
+           {
+            "data": {
+             "content": "1人想要",
+             "type": "text",
+             "labelId": "9"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "卖家信用极好",
+             "type": "gradientImageText",
+             "labelId": "919"
+            }
+           }
+          ]
+         },
+         "r5": {
+          "tagList": [
+           {
+            "data": {
+             "content": "nfrIcon",
+             "type": "img",
+             "labelId": "664"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "freeShippingIcon",
+             "type": "img",
+             "labelId": "13"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "656"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1796613659000",
+         "wantNum": "0",
+         "tag": "freeship/credit-5",
+         "tagname": "包邮/优秀",
+         "id": "1107232208666"
+        }
+       },
+       "exContent": {
+        "itemId": "1107232208666",
+        "title": "商品标题已省略 1107232208666",
+        "area": "辽宁",
+        "detailParams": {
+         "itemId": "1107232208666",
+         "soldPrice": "726",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "29分钟前发布",
+             "type": "gradientImageText",
+             "labelId": "752"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "卖家信用极好",
+             "type": "gradientImageText",
+             "labelId": "919"
+            }
+           }
+          ]
+         },
+         "r5": {
+          "tagList": [
+           {
+            "data": {
+             "content": "nfrIcon",
+             "type": "img",
+             "labelId": "664"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "freeShippingIcon",
+             "type": "img",
+             "labelId": "13"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "726"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1791724402000",
+         "wantNum": "0",
+         "tag": "freeship",
+         "tagname": "包邮",
+         "id": "1089988054003"
+        }
+       },
+       "exContent": {
+        "itemId": "1089988054003",
+        "title": "商品标题已省略 1089988054003",
+        "area": "山西",
+        "detailParams": {
+         "itemId": "1089988054003",
+         "soldPrice": "850",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "少量磕碰划痕",
+             "type": "gradientImageText",
+             "labelId": "36"
+            }
+           },
+           {
+            "data": {
+             "content": "Apple/苹果",
+             "type": "gradientImageText",
+             "labelId": "38"
+            }
+           },
+           {
+            "data": {
+             "content": "128GB",
+             "type": "gradientImageText",
+             "labelId": "34"
+            }
+           }
+          ]
+         },
+         "r3": {
+          "tagList": [
+           {
+            "data": {
+             "content": "5人想要",
+             "type": "text",
+             "labelId": "9"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "百分百好评",
+             "type": "gradientImageText",
+             "labelId": "750"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "freeShippingIcon",
+             "type": "img",
+             "labelId": "13"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "850"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1796610627000",
+         "wantNum": "0",
+         "tag": "freeship",
+         "tagname": "包邮",
+         "id": "1104985814717"
+        }
+       },
+       "exContent": {
+        "itemId": "1104985814717",
+        "title": "商品标题已省略 1104985814717",
+        "area": "湖北",
+        "detailParams": {
+         "itemId": "1104985814717",
+         "soldPrice": "509",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "1小时前发布",
+             "type": "gradientImageText",
+             "labelId": "752"
+            }
+           }
+          ]
+         },
+         "r3": {
+          "tagList": [
+           {
+            "data": {
+             "content": "¥579",
+             "type": "text",
+             "labelId": "41",
+             "isStrikeThrough": "true"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "发货极快",
+             "type": "gradientImageText",
+             "labelId": "750"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "freeShippingIcon",
+             "type": "img",
+             "labelId": "13"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "509"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1792294374000",
+         "wantNum": "0",
+         "tag": "freeship/credit-6",
+         "tagname": "包邮/极好",
+         "id": "1090941379592"
+        }
+       },
+       "exContent": {
+        "itemId": "1090941379592",
+        "title": "商品标题已省略 1090941379592",
+        "area": "湖南",
+        "detailParams": {
+         "itemId": "1090941379592",
+         "soldPrice": "650",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "27天内降价",
+             "type": "gradientImageText",
+             "labelId": "756"
+            }
+           }
+          ]
+         },
+         "r3": {
+          "tagList": [
+           {
+            "data": {
+             "content": "累计降价55.00元",
+             "type": "gradientImageText",
+             "labelId": "749"
+            }
+           },
+           {
+            "data": {
+             "content": "2人想要",
+             "type": "text",
+             "labelId": "9"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "百分百好评",
+             "type": "gradientImageText",
+             "labelId": "750"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "验货宝",
+             "type": "img",
+             "labelId": "472"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "650"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1794203270000",
+         "wantNum": "0",
+         "tag": "freeship",
+         "tagname": "包邮",
+         "id": "1098766461713"
+        }
+       },
+       "exContent": {
+        "itemId": "1098766461713",
+        "title": "商品标题已省略 1098766461713",
+        "area": "云南",
+        "detailParams": {
+         "itemId": "1098766461713",
+         "soldPrice": "700",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "Apple/苹果",
+             "type": "gradientImageText",
+             "labelId": "38"
+            }
+           },
+           {
+            "data": {
+             "content": "256GB",
+             "type": "gradientImageText",
+             "labelId": "34"
+            }
+           },
+           {
+            "data": {
+             "content": "无任何维修",
+             "type": "gradientImageText",
+             "labelId": "35"
+            }
+           }
+          ]
+         },
+         "r3": {
+          "tagList": [
+           {
+            "data": {
+             "content": "6人想要",
+             "type": "text",
+             "labelId": "9"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "回复超快",
+             "type": "gradientImageText",
+             "labelId": "750"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "验货宝",
+             "type": "img",
+             "labelId": "472"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "700"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1788091398000",
+         "wantNum": "0",
+         "tag": "freeship/credit-6",
+         "tagname": "包邮/极好",
+         "id": "1077676779601"
+        }
+       },
+       "exContent": {
+        "itemId": "1077676779601",
+        "title": "商品标题已省略 1077676779601",
+        "area": "广东",
+        "detailParams": {
+         "itemId": "1077676779601",
+         "soldPrice": "508",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "几乎全新",
+             "type": "gradientImageText",
+             "labelId": "36"
+            }
+           },
+           {
+            "data": {
+             "content": "Apple/苹果",
+             "type": "gradientImageText",
+             "labelId": "38"
+            }
+           },
+           {
+            "data": {
+             "content": "256GB",
+             "type": "gradientImageText",
+             "labelId": "34"
+            }
+           }
+          ]
+         },
+         "r3": {
+          "tagList": [
+           {
+            "data": {
+             "content": "累计降价20.00元",
+             "type": "gradientImageText",
+             "labelId": "749"
+            }
+           },
+           {
+            "data": {
+             "content": "14人想要",
+             "type": "text",
+             "labelId": "9"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "回复超快",
+             "type": "gradientImageText",
+             "labelId": "750"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "freeShippingIcon",
+             "type": "img",
+             "labelId": "13"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "508"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1796014468000",
+         "wantNum": "0",
+         "tag": "freeship",
+         "tagname": "包邮",
+         "id": "1105319072264"
+        }
+       },
+       "exContent": {
+        "itemId": "1105319072264",
+        "title": "商品标题已省略 1105319072264",
+        "area": "广东",
+        "detailParams": {
+         "itemId": "1105319072264",
+         "soldPrice": "599",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "细微磕碰划痕",
+             "type": "gradientImageText",
+             "labelId": "36"
+            }
+           },
+           {
+            "data": {
+             "content": "Apple/苹果",
+             "type": "gradientImageText",
+             "labelId": "38"
+            }
+           },
+           {
+            "data": {
+             "content": "128GB",
+             "type": "gradientImageText",
+             "labelId": "34"
+            }
+           }
+          ]
+         },
+         "r3": {
+          "tagList": [
+           {
+            "data": {
+             "content": "可小刀",
+             "type": "img",
+             "labelId": "1017"
+            }
+           }
+          ]
+         },
+         "r5": {
+          "tagList": [
+           {
+            "data": {
+             "content": "nfrIcon",
+             "type": "img",
+             "labelId": "664"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "freeShippingIcon",
+             "type": "img",
+             "labelId": "13"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "599"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1757649691000",
+         "wantNum": "0",
+         "tag": "freeship",
+         "tagname": "包邮",
+         "id": "974966439004"
+        }
+       },
+       "exContent": {
+        "itemId": "974966439004",
+        "title": "商品标题已省略 974966439004",
+        "area": "上海",
+        "detailParams": {
+         "itemId": "974966439004",
+         "soldPrice": "580",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "轻度磕碰划痕",
+             "type": "gradientImageText",
+             "labelId": "36"
+            }
+           },
+           {
+            "data": {
+             "content": "Apple/苹果",
+             "type": "gradientImageText",
+             "labelId": "38"
+            }
+           },
+           {
+            "data": {
+             "content": "512GB",
+             "type": "gradientImageText",
+             "labelId": "34"
+            }
+           }
+          ]
+         },
+         "r3": {
+          "tagList": [
+           {
+            "data": {
+             "content": "8人想要",
+             "type": "text",
+             "labelId": "9"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "卖家信用极好",
+             "type": "gradientImageText",
+             "labelId": "919"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "验货宝",
+             "type": "img",
+             "labelId": "472"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "580"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1789699907000",
+         "wantNum": "0",
+         "tag": "credit-6",
+         "tagname": "极好",
+         "id": "1085024417838"
+        }
+       },
+       "exContent": {
+        "itemId": "1085024417838",
+        "title": "商品标题已省略 1085024417838",
+        "area": "河北",
+        "detailParams": {
+         "itemId": "1085024417838",
+         "soldPrice": "650",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "6天内降价",
+             "type": "gradientImageText",
+             "labelId": "756"
+            }
+           }
+          ]
+         },
+         "r3": {
+          "tagList": [
+           {
+            "data": {
+             "content": "累计降价13%",
+             "type": "gradientImageText",
+             "labelId": "749"
+            }
+           },
+           {
+            "data": {
+             "content": "7人想要",
+             "type": "text",
+             "labelId": "9"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "卖家信用极好",
+             "type": "gradientImageText",
+             "labelId": "919"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "650"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1794815985000",
+         "wantNum": "0",
+         "tag": "freeship",
+         "tagname": "包邮",
+         "id": "1101685784198"
+        }
+       },
+       "exContent": {
+        "itemId": "1101685784198",
+        "title": "商品标题已省略 1101685784198",
+        "area": "福建",
+        "detailParams": {
+         "itemId": "1101685784198",
+         "soldPrice": "628",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "Apple/苹果",
+             "type": "gradientImageText",
+             "labelId": "38"
+            }
+           },
+           {
+            "data": {
+             "content": "128GB",
+             "type": "gradientImageText",
+             "labelId": "34"
+            }
+           },
+           {
+            "data": {
+             "content": "大陆国行",
+             "type": "gradientImageText",
+             "labelId": "37"
+            }
+           }
+          ]
+         },
+         "r3": {
+          "tagList": [
+           {
+            "data": {
+             "content": "4人想要",
+             "type": "text",
+             "labelId": "9"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "卖家信用优秀",
+             "type": "gradientImageText",
+             "labelId": "919"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "freeShippingIcon",
+             "type": "img",
+             "labelId": "13"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "628"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1795715672000",
+         "wantNum": "0",
+         "tag": "freeship",
+         "tagname": "包邮",
+         "id": "1104454392623"
+        }
+       },
+       "exContent": {
+        "itemId": "1104454392623",
+        "title": "商品标题已省略 1104454392623",
+        "area": "山东",
+        "detailParams": {
+         "itemId": "1104454392623",
+         "soldPrice": "939",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "细微磕碰划痕",
+             "type": "gradientImageText",
+             "labelId": "36"
+            }
+           },
+           {
+            "data": {
+             "content": "Apple/苹果",
+             "type": "gradientImageText",
+             "labelId": "38"
+            }
+           },
+           {
+            "data": {
+             "content": "256GB",
+             "type": "gradientImageText",
+             "labelId": "34"
+            }
+           }
+          ]
+         },
+         "r3": {
+          "tagList": [
+           {
+            "data": {
+             "content": "4人想要",
+             "type": "text",
+             "labelId": "9"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "freeShippingIcon",
+             "type": "img",
+             "labelId": "13"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "939"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1776307104000",
+         "wantNum": "0",
+         "tag": "freeship/credit-6",
+         "tagname": "包邮/极好",
+         "id": "1042609719461"
+        }
+       },
+       "exContent": {
+        "itemId": "1042609719461",
+        "title": "商品标题已省略 1042609719461",
+        "area": "江苏",
+        "detailParams": {
+         "itemId": "1042609719461",
+         "soldPrice": "660",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "几乎全新",
+             "type": "gradientImageText",
+             "labelId": "36"
+            }
+           },
+           {
+            "data": {
+             "content": "Apple/苹果",
+             "type": "gradientImageText",
+             "labelId": "38"
+            }
+           },
+           {
+            "data": {
+             "content": "256GB",
+             "type": "gradientImageText",
+             "labelId": "34"
+            }
+           }
+          ]
+         },
+         "r3": {
+          "tagList": [
+           {
+            "data": {
+             "content": "58人想要",
+             "type": "text",
+             "labelId": "9"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "百分百好评",
+             "type": "gradientImageText",
+             "labelId": "750"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "freeShippingIcon",
+             "type": "img",
+             "labelId": "13"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "660"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1795235787000",
+         "wantNum": "0",
+         "tag": "freeship/credit-6",
+         "tagname": "包邮/极好",
+         "id": "1100839614536"
+        }
+       },
+       "exContent": {
+        "itemId": "1100839614536",
+        "title": "商品标题已省略 1100839614536",
+        "area": "山东",
+        "detailParams": {
+         "itemId": "1100839614536",
+         "soldPrice": "750",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "少量磕碰划痕",
+             "type": "gradientImageText",
+             "labelId": "36"
+            }
+           },
+           {
+            "data": {
+             "content": "Apple/苹果",
+             "type": "gradientImageText",
+             "labelId": "38"
+            }
+           },
+           {
+            "data": {
+             "content": "256GB",
+             "type": "gradientImageText",
+             "labelId": "34"
+            }
+           }
+          ]
+         },
+         "r3": {
+          "tagList": [
+           {
+            "data": {
+             "content": "2人想要",
+             "type": "text",
+             "labelId": "9"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "卖家信用极好",
+             "type": "gradientImageText",
+             "labelId": "919"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "freeShippingIcon",
+             "type": "img",
+             "labelId": "13"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "750"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1796478125000",
+         "wantNum": "0",
+         "tag": "",
+         "tagname": "",
+         "id": "1105793029090"
+        }
+       },
+       "exContent": {
+        "itemId": "1105793029090",
+        "title": "商品标题已省略 1105793029090",
+        "area": "重庆",
+        "detailParams": {
+         "itemId": "1105793029090",
+         "soldPrice": "500",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "细微磕碰划痕",
+             "type": "gradientImageText",
+             "labelId": "36"
+            }
+           },
+           {
+            "data": {
+             "content": "Apple/苹果",
+             "type": "gradientImageText",
+             "labelId": "38"
+            }
+           },
+           {
+            "data": {
+             "content": "128GB",
+             "type": "gradientImageText",
+             "labelId": "34"
+            }
+           }
+          ]
+         },
+         "r3": {
+          "tagList": [
+           {
+            "data": {
+             "content": "1人想要",
+             "type": "text",
+             "labelId": "9"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "500"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1796357374000",
+         "wantNum": "0",
+         "tag": "freeship",
+         "tagname": "包邮",
+         "id": "1106501268558"
+        }
+       },
+       "exContent": {
+        "itemId": "1106501268558",
+        "title": "商品标题已省略 1106501268558",
+        "area": "上海",
+        "detailParams": {
+         "itemId": "1106501268558",
+         "soldPrice": "529",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "细微磕碰划痕",
+             "type": "gradientImageText",
+             "labelId": "36"
+            }
+           },
+           {
+            "data": {
+             "content": "Apple/苹果",
+             "type": "gradientImageText",
+             "labelId": "38"
+            }
+           },
+           {
+            "data": {
+             "content": "256GB",
+             "type": "gradientImageText",
+             "labelId": "34"
+            }
+           }
+          ]
+         },
+         "r3": {
+          "tagList": [
+           {
+            "data": {
+             "content": "可小刀",
+             "type": "img",
+             "labelId": "1017"
+            }
+           },
+           {
+            "data": {
+             "content": "22人想要",
+             "type": "text",
+             "labelId": "9"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "回复超快",
+             "type": "gradientImageText",
+             "labelId": "750"
+            }
+           }
+          ]
+         },
+         "r5": {
+          "tagList": [
+           {
+            "data": {
+             "content": "nfrIcon",
+             "type": "img",
+             "labelId": "664"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "freeShippingIcon",
+             "type": "img",
+             "labelId": "13"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "529"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1796291293000",
+         "wantNum": "0",
+         "tag": "freeship",
+         "tagname": "包邮",
+         "id": "1104054666250"
+        }
+       },
+       "exContent": {
+        "itemId": "1104054666250",
+        "title": "商品标题已省略 1104054666250",
+        "area": "广东",
+        "detailParams": {
+         "itemId": "1104054666250",
+         "soldPrice": "588",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "几乎全新",
+             "type": "gradientImageText",
+             "labelId": "36"
+            }
+           },
+           {
+            "data": {
+             "content": "Apple/苹果",
+             "type": "gradientImageText",
+             "labelId": "38"
+            }
+           },
+           {
+            "data": {
+             "content": "256GB",
+             "type": "gradientImageText",
+             "labelId": "34"
+            }
+           }
+          ]
+         },
+         "r3": {
+          "tagList": [
+           {
+            "data": {
+             "content": "5人想要",
+             "type": "text",
+             "labelId": "9"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "卖家信用优秀",
+             "type": "gradientImageText",
+             "labelId": "919"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "freeShippingIcon",
+             "type": "img",
+             "labelId": "13"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "588"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1794568083000",
+         "wantNum": "0",
+         "tag": "freeship/credit-6",
+         "tagname": "包邮/极好",
+         "id": "1098786478945"
+        }
+       },
+       "exContent": {
+        "itemId": "1098786478945",
+        "title": "商品标题已省略 1098786478945",
+        "area": "广东",
+        "detailParams": {
+         "itemId": "1098786478945",
+         "soldPrice": "550",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "几乎全新",
+             "type": "gradientImageText",
+             "labelId": "36"
+            }
+           },
+           {
+            "data": {
+             "content": "Apple/苹果",
+             "type": "gradientImageText",
+             "labelId": "38"
+            }
+           },
+           {
+            "data": {
+             "content": "256GB",
+             "type": "gradientImageText",
+             "labelId": "34"
+            }
+           }
+          ]
+         },
+         "r3": {
+          "tagList": [
+           {
+            "data": {
+             "content": "3人想要",
+             "type": "text",
+             "labelId": "9"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "回复超快",
+             "type": "gradientImageText",
+             "labelId": "750"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "freeShippingIcon",
+             "type": "img",
+             "labelId": "13"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "550"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1796441929000",
+         "wantNum": "0",
+         "tag": "freeship",
+         "tagname": "包邮",
+         "id": "1103612427838"
+        }
+       },
+       "exContent": {
+        "itemId": "1103612427838",
+        "title": "商品标题已省略 1103612427838",
+        "area": "浙江",
+        "detailParams": {
+         "itemId": "1103612427838",
+         "soldPrice": "799.90",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "1天内降价",
+             "type": "gradientImageText",
+             "labelId": "756"
+            }
+           }
+          ]
+         },
+         "r3": {
+          "tagList": [
+           {
+            "data": {
+             "content": "累计降价11%",
+             "type": "gradientImageText",
+             "labelId": "749"
+            }
+           },
+           {
+            "data": {
+             "content": "1人想要",
+             "type": "text",
+             "labelId": "9"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "百分百好评",
+             "type": "gradientImageText",
+             "labelId": "750"
+            }
+           }
+          ]
+         },
+         "r5": {
+          "tagList": [
+           {
+            "data": {
+             "content": "nfrIcon",
+             "type": "img",
+             "labelId": "664"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "freeShippingIcon",
+             "type": "img",
+             "labelId": "13"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "799"
+         },
+         {
+          "type": "decimal",
+          "text": ".90"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1795704140000",
+         "wantNum": "0",
+         "tag": "freeship",
+         "tagname": "包邮",
+         "id": "1103323321554"
+        }
+       },
+       "exContent": {
+        "itemId": "1103323321554",
+        "title": "商品标题已省略 1103323321554",
+        "area": "福建",
+        "detailParams": {
+         "itemId": "1103323321554",
+         "soldPrice": "599",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "细微磕碰划痕",
+             "type": "gradientImageText",
+             "labelId": "36"
+            }
+           },
+           {
+            "data": {
+             "content": "Apple/苹果",
+             "type": "gradientImageText",
+             "labelId": "38"
+            }
+           },
+           {
+            "data": {
+             "content": "64GB",
+             "type": "gradientImageText",
+             "labelId": "34"
+            }
+           }
+          ]
+         },
+         "r3": {
+          "tagList": [
+           {
+            "data": {
+             "content": "1人想要",
+             "type": "text",
+             "labelId": "9"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "回复超快",
+             "type": "gradientImageText",
+             "labelId": "750"
+            }
+           }
+          ]
+         },
+         "r5": {
+          "tagList": [
+           {
+            "data": {
+             "content": "nfrIcon",
+             "type": "img",
+             "labelId": "664"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "freeShippingIcon",
+             "type": "img",
+             "labelId": "13"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "599"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   },
+   {
+    "data": {
+     "item": {
+      "main": {
+       "clickParam": {
+        "args": {
+         "seller_id": "REDACTED+SELLERID==",
+         "publishTime": "1796559610000",
+         "wantNum": "0",
+         "tag": "freeship",
+         "tagname": "包邮",
+         "id": "1105993741570"
+        }
+       },
+       "exContent": {
+        "itemId": "1105993741570",
+        "title": "商品标题已省略 1105993741570",
+        "area": "广东",
+        "detailParams": {
+         "itemId": "1105993741570",
+         "soldPrice": "680",
+         "userNick": "卖家已隐藏"
+        },
+        "fishTags": {
+         "r2": {
+          "tagList": [
+           {
+            "data": {
+             "content": "15小时前发布",
+             "type": "gradientImageText",
+             "labelId": "752"
+            }
+           }
+          ]
+         },
+         "r3": {
+          "tagList": [
+           {
+            "data": {
+             "content": "1人想要",
+             "type": "text",
+             "labelId": "9"
+            }
+           }
+          ]
+         },
+         "r4": {
+          "tagList": [
+           {
+            "data": {
+             "content": "回复超快",
+             "type": "gradientImageText",
+             "labelId": "750"
+            }
+           }
+          ]
+         },
+         "r5": {
+          "tagList": [
+           {
+            "data": {
+             "content": "nfrIcon",
+             "type": "img",
+             "labelId": "664"
+            }
+           }
+          ]
+         },
+         "r1": {
+          "tagList": [
+           {
+            "data": {
+             "content": "freeShippingIcon",
+             "type": "img",
+             "labelId": "13"
+            }
+           }
+          ]
+         }
+        },
+        "picUrl": "http://img.alicdn.com/bao/uploaded/i1/REDACTED/x.jpg",
+        "price": [
+         {
+          "type": "sign",
+          "text": "¥"
+         },
+         {
+          "type": "integer",
+          "text": "680"
+         }
+        ],
+        "userNickName": "卖家已隐藏"
+       }
+      }
+     }
+    }
+   }
+  ]
+ }
+}

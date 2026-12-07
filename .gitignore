@@ -1,0 +1,17 @@
+bin/
+dist/
+*.test
+.tmp-*
+
+# local scratch and editor files
+.env
+.env.*
+/*.cookies
+/cookies*.json
+/cookies*.txt
+/qrcode.png
+.DS_Store
+
+# Generated, platform-specific embedded session engines
+/internal/galleton/bundle/*.bin
+/internal/galleton/bundle/payload_*.go

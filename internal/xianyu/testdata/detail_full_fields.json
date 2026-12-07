@@ -1,0 +1,309 @@
+{
+ "ret": [
+  "SUCCESS::调用成功"
+ ],
+ "data": {
+  "itemDO": {
+   "itemId": "1100000000001",
+   "title": "苹果15 国行128 纯原无拆修，外屏碎了一点角。2000包",
+   "desc": "苹果15 国行128 纯原无拆修，外屏碎了一点角。2000包邮不议价",
+   "soldPrice": "2000",
+   "originalPrice": "2899",
+   "quantity": 1,
+   "wantCnt": 6,
+   "browseCnt": 44,
+   "collectCnt": 0,
+   "favorCnt": 0,
+   "interactFavorCnt": 0,
+   "soldCnt": 0,
+   "itemStatus": 0,
+   "itemStatusStr": "在线",
+   "priceUnit": "",
+   "defaultPrice": false,
+   "transportFee": "0.00",
+   "gmtCreate": 1796277323000,
+   "commonTags": [
+    {
+     "text": "包邮"
+    }
+   ],
+   "itemLabelExtList": [
+    {
+     "valueId": 126862528,
+     "valueText": "手机",
+     "channelCateId": 126862528,
+     "labelId": "15442693",
+     "labelType": "common",
+     "from": "newPublishChoice",
+     "propertyText": "分类",
+     "text": "手机",
+     "propertyId": -10000,
+     "properties": "-10000##分类:126862528##手机"
+    },
+    {
+     "valueId": 30111,
+     "valueText": "Apple/苹果",
+     "channelCateId": 126862528,
+     "labelId": "138",
+     "labelType": "common",
+     "from": "newPublishChoice",
+     "propertyText": "品牌",
+     "text": "Apple/苹果",
+     "propertyId": 20000,
+     "properties": "20000##品牌:30111##Apple/苹果"
+    },
+    {
+     "valueId": 46471973,
+     "valueText": "iPhone 15",
+     "channelCateId": 126862528,
+     "labelId": "214445263",
+     "labelType": "common",
+     "from": "newPublishChoice",
+     "propertyText": "型号",
+     "text": "iPhone 15",
+     "propertyId": 205924957,
+     "properties": "205924957##型号:46471973##iPhone 15"
+    },
+    {
+     "valueId": 11835331,
+     "valueText": "128GB",
+     "channelCateId": 126862528,
+     "labelId": "201",
+     "labelType": "common",
+     "from": "newPublishChoice",
+     "propertyText": "存储容量",
+     "text": "128GB",
+     "propertyId": 12304035,
+     "properties": "12304035##存储容量:11835331##128GB"
+    },
+    {
+     "valueId": 535266641,
+     "valueText": "大陆国行",
+     "channelCateId": 126862528,
+     "labelId": "15753685",
+     "labelType": "common",
+     "from": "newPublishChoice",
+     "propertyText": "版本",
+     "text": "大陆国行",
+     "propertyId": 122216431,
+     "properties": "122216431##版本:535266641##大陆国行"
+    },
+    {
+     "valueId": 9643069726,
+     "valueText": "无任何维修",
+     "channelCateId": 126862528,
+     "labelId": "53243828",
+     "labelType": "common",
+     "from": "newPublishChoice",
+     "propertyText": "拆修和功能",
+     "text": "无任何维修",
+     "propertyId": 241641050,
+     "properties": "241641050##拆修和功能:9643069726##无任何维修"
+    }
+   ],
+   "imageInfos": [
+    {
+     "major": true,
+     "photoSearchUrl": "https://h5.m.goofish.com/wow/moyu/moyu-project/idle-photo-search/pages/home?kun=true&wh_ttid=native&opaque=false&extra=%7B%22imageInfo%22%3A%7B%22bizCode%22%3A%22idledetail%22%2C%22reqFromPage%22%3A%22idle_detail%22%2C%22source%22%3A%22itempic%22%2C%22url%22%3A%22http%3A%2F%2Fimg.alicdn.com%2Fbao%2Fuploaded%2Fi1%2F2451479184%2FO1CN01mwivfbcK8XI2BxNI_%21%214611686018427386512-0-xy_item.jpg_640x640q90.jpg%22%7D%7D",
+     "widthSize": 1080,
+     "heightSize": 1440,
+     "type": 0,
+     "url": "https://img.example/photo-1.jpg",
+     "extraInfo": {
+      "raw": "true",
+      "isT": "false",
+      "isH": "false"
+     },
+     "labels": []
+    },
+    {
+     "major": false,
+     "photoSearchUrl": "https://h5.m.goofish.com/wow/moyu/moyu-project/idle-photo-search/pages/home?kun=true&wh_ttid=native&opaque=false&extra=%7B%22imageInfo%22%3A%7B%22bizCode%22%3A%22idledetail%22%2C%22reqFromPage%22%3A%22idle_detail%22%2C%22source%22%3A%22itempic%22%2C%22url%22%3A%22http%3A%2F%2Fimg.alicdn.com%2Fbao%2Fuploaded%2Fi1%2F2451479184%2FO1CN018eWvbzetF8F2BxNI_%21%214611686018427386512-0-xy_item.jpg_640x640q90.jpg%22%7D%7D",
+     "widthSize": 1080,
+     "heightSize": 1440,
+     "type": 0,
+     "url": "https://img.example/photo-2.jpg",
+     "extraInfo": {
+      "raw": "true",
+      "isT": "false",
+      "isH": "false"
+     },
+     "labels": []
+    },
+    {
+     "major": false,
+     "photoSearchUrl": "https://h5.m.goofish.com/wow/moyu/moyu-project/idle-photo-search/pages/home?kun=true&wh_ttid=native&opaque=false&extra=%7B%22imageInfo%22%3A%7B%22bizCode%22%3A%22idledetail%22%2C%22reqFromPage%22%3A%22idle_detail%22%2C%22source%22%3A%22itempic%22%2C%22url%22%3A%22http%3A%2F%2Fimg.alicdn.com%2Fbao%2Fuploaded%2Fi2%2F2451479184%2FO1CN018oQpRitkc6E2BxNI_%21%214611686018427386512-0-xy_item.jpg_640x640q90.jpg%22%7D%7D",
+     "widthSize": 1080,
+     "heightSize": 1440,
+     "type": 0,
+     "url": "https://img.example/photo-3.jpg",
+     "extraInfo": {
+      "raw": "true",
+      "isT": "false",
+      "isH": "false"
+     },
+     "labels": []
+    },
+    {
+     "major": false,
+     "photoSearchUrl": "https://h5.m.goofish.com/wow/moyu/moyu-project/idle-photo-search/pages/home?kun=true&wh_ttid=native&opaque=false&extra=%7B%22imageInfo%22%3A%7B%22bizCode%22%3A%22idledetail%22%2C%22reqFromPage%22%3A%22idle_detail%22%2C%22source%22%3A%22itempic%22%2C%22url%22%3A%22http%3A%2F%2Fimg.alicdn.com%2Fbao%2Fuploaded%2Fi2%2F2451479184%2FO1CN014YifRO1nIHJ2BxNI_%21%214611686018427386512-0-xy_item.jpg_640x640q90.jpg%22%7D%7D",
+     "widthSize": 1080,
+     "heightSize": 1440,
+     "type": 0,
+     "url": "https://img.example/photo-4.jpg",
+     "extraInfo": {
+      "raw": "true",
+      "isT": "false",
+      "isH": "false"
+     },
+     "labels": []
+    },
+    {
+     "major": false,
+     "photoSearchUrl": "https://h5.m.goofish.com/wow/moyu/moyu-project/idle-photo-search/pages/home?kun=true&wh_ttid=native&opaque=false&extra=%7B%22imageInfo%22%3A%7B%22bizCode%22%3A%22idledetail%22%2C%22reqFromPage%22%3A%22idle_detail%22%2C%22source%22%3A%22itempic%22%2C%22url%22%3A%22http%3A%2F%2Fimg.alicdn.com%2Fbao%2Fuploaded%2Fi4%2F2451479184%2FO1CN01eyhBPiENDzH2BxNI_%21%214611686018427386512-0-xy_item.jpg_640x640q90.jpg%22%7D%7D",
+     "widthSize": 1080,
+     "heightSize": 1440,
+     "type": 0,
+     "url": "https://img.example/photo-5.jpg",
+     "extraInfo": {
+      "raw": "true",
+      "isT": "false",
+      "isH": "false"
+     },
+     "labels": []
+    },
+    {
+     "major": false,
+     "photoSearchUrl": "https://h5.m.goofish.com/wow/moyu/moyu-project/idle-photo-search/pages/home?kun=true&wh_ttid=native&opaque=false&extra=%7B%22imageInfo%22%3A%7B%22bizCode%22%3A%22idledetail%22%2C%22reqFromPage%22%3A%22idle_detail%22%2C%22source%22%3A%22itempic%22%2C%22url%22%3A%22http%3A%2F%2Fimg.alicdn.com%2Fbao%2Fuploaded%2Fi3%2F2451479184%2FO1CN01Zzmtd5QjjxG2BxNI_%21%214611686018427386512-0-xy_item.jpg_640x640q90.jpg%22%7D%7D",
+     "widthSize": 1080,
+     "heightSize": 1440,
+     "type": 0,
+     "url": "https://img.example/photo-6.jpg",
+     "extraInfo": {
+      "raw": "true",
+      "isT": "false",
+      "isH": "false"
+     },
+     "labels": []
+    },
+    {
+     "major": false,
+     "photoSearchUrl": "https://h5.m.goofish.com/wow/moyu/moyu-project/idle-photo-search/pages/home?kun=true&wh_ttid=native&opaque=false&extra=%7B%22imageInfo%22%3A%7B%22bizCode%22%3A%22idledetail%22%2C%22reqFromPage%22%3A%22idle_detail%22%2C%22source%22%3A%22itempic%22%2C%22url%22%3A%22http%3A%2F%2Fimg.alicdn.com%2Fbao%2Fuploaded%2Fi1%2F2451479184%2FO1CN01ntiImyIRfkC2BxNI_%21%214611686018427386512-0-xy_item.jpg_640x640q90.jpg%22%7D%7D",
+     "widthSize": 1080,
+     "heightSize": 1440,
+     "type": 0,
+     "url": "https://img.example/photo-7.jpg",
+     "extraInfo": {
+      "raw": "true",
+      "isT": "false",
+      "isH": "false"
+     },
+     "labels": []
+    }
+   ],
+   "richTextDesc": null,
+   "cpvLabels": [
+    {
+     "propertyName": "品牌",
+     "valueName": "Apple/苹果"
+    },
+    {
+     "propertyName": "型号",
+     "valueName": "iPhone 15"
+    },
+    {
+     "propertyName": "存储容量",
+     "valueName": "128GB"
+    },
+    {
+     "propertyName": "版本",
+     "valueName": "大陆国行"
+    },
+    {
+     "propertyName": "拆修和功能",
+     "valueName": "无任何维修"
+    }
+   ],
+   "itemCatDTO": {
+    "catId": 50025386,
+    "leafId": 1377,
+    "rootChannelCatId": 126866987,
+    "sugShow": false,
+    "level3ChannelCatId": 126876576,
+    "tbCatId": 1512,
+    "channelCatId": 126862528,
+    "level2ChannelCatId": 126868835
+   },
+   "trackParams": {
+    "itemId": "1106210028955",
+    "sellerId": "2451479184",
+    "idlelabel_serviceUtParams": "[]",
+    "buyerBucketId": "5",
+    "sellerBucketId": "19",
+    "idlelabel_bucketId": "16",
+    "idlelabel_unShowTrackParams": "{}"
+   },
+   "shareData": null,
+   "priceRelativeTags": [
+    {
+     "borderColor": "#FFFFFF",
+     "trackParams": {
+      "tagType": "baoyou"
+     },
+     "bgColor": "#FFFFFF",
+     "text": "包邮",
+     "additionMap": {},
+     "textColor": "#1F1F1F",
+     "order": 99
+    }
+   ],
+   "priceTextTags": [],
+   "appraiseInfo": {
+    "serviceDetailTitle": "验货宝"
+   },
+   "videoPlayInfo": null
+  },
+  "sellerDO": {
+   "sellerId": "770000000001",
+   "nick": "卖家甲",
+   "uniqueName": "卖家甲",
+   "city": "周口",
+   "publishCity": "周口",
+   "itemCount": 91,
+   "replyRatio24h": "85%",
+   "newGoodRatioRate": "100%",
+   "zhimaAuth": true,
+   "identityTags": [
+    {
+     "text": "实人认证已通过"
+    }
+   ],
+   "levelTags": [
+    {
+     "text": null,
+     "iconUrl": "https://gw.alicdn.com/imgextra/i4/O1CN01GoAHKO1R9eCMlFW8j_!!6000000002069-2-tps-195-48.png"
+    },
+    {
+     "text": null,
+     "iconUrl": "https://gw.alicdn.com/imgextra/i1/O1CN01YTUhW41aSHETi0kIJ_!!6000000003328-2-tps-228-48.png"
+    }
+   ],
+   "idleFishCreditTag": {
+    "trackParams": {
+     "sellerLevel": "5"
+    }
+   },
+   "hasSoldNumInteger": 73,
+   "userRegDay": 4054,
+   "xianyuSummary": "卖出过73件宝贝。男生。",
+   "replyInterval": "8分钟",
+   "sellerInfoTagsV2": [],
+   "sellerItems": [],
+   "remarkDO": {
+    "sellerDefaultRemarkCnt": 7,
+    "sellerGoodRemarkCnt": 14,
+    "sellerBadRemarkCnt": 0
+   }
+  }
+ }
+}
