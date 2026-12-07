@@ -12,9 +12,9 @@ import (
 	"os"
 	"runtime"
 	"strings"
-	"text/tabwriter"
 
 	"github.com/Microck/xianyu-cli/internal/xianyu"
+	"github.com/mattn/go-runewidth"
 	toon "github.com/toon-format/toon-go"
 )
 
@@ -137,31 +137,118 @@ func asSlice(v any) ([]json.RawMessage, bool) {
 	return items, true
 }
 
-// Table is the shared pretty renderer: tab-aligned columns, header bolded
-// when colour is on. Deliberately plain; no box drawing.
+// Table is the shared pretty renderer: columns padded to their widest cell,
+// header bolded when colour is on, two spaces between columns. Deliberately
+// plain; no box drawing.
+//
+// Widths are display widths, not rune or byte counts, so a hanzi (two cells)
+// and a latin letter (one) line up in the same column. A cell may hold
+// newlines: each continuation line starts in its own cell's column, which is
+// what an agent link's note under its URL needs.
 func Table(w io.Writer, color bool, header []string, rows [][]string) {
-	tw := tabwriter.NewWriter(w, 0, 4, 2, ' ', 0)
-	if len(header) > 0 {
-		h := strings.Join(header, "\t")
-		if color {
-			h = "\x1b[1m" + h + "\x1b[0m"
+	cols := len(header)
+	for _, r := range rows {
+		cols = max(cols, len(r))
+	}
+	if cols == 0 {
+		return
+	}
+
+	// Widths are measured over every line of every cell, so a continuation
+	// line cannot be wider than the column it sits in. A tab would move the
+	// terminal's own cursor past the column this grid computes, so it is
+	// flattened to a space first.
+	widths := make([]int, cols)
+	for _, row := range append([][]string{header}, rows...) {
+		for i := 0; i < cols && i < len(row); i++ {
+			for _, line := range strings.Split(strings.ReplaceAll(row[i], "\t", " "), "\n") {
+				widths[i] = max(widths[i], Width(line))
+			}
 		}
-		fmt.Fprintln(tw, h)
+	}
+
+	write := func(row []string, bold bool) {
+		lines := make([][]string, cols)
+		height := 1
+		for i := 0; i < cols; i++ {
+			if i < len(row) {
+				lines[i] = strings.Split(strings.ReplaceAll(row[i], "\t", " "), "\n")
+			} else {
+				lines[i] = []string{""}
+			}
+			height = max(height, len(lines[i]))
+		}
+		for ln := 0; ln < height; ln++ {
+			var b strings.Builder
+			for i := 0; i < cols; i++ {
+				cell := ""
+				if ln < len(lines[i]) {
+					cell = lines[i][ln]
+				}
+				b.WriteString(cell)
+				if i < cols-1 {
+					b.WriteString(strings.Repeat(" ", widths[i]-Width(cell)+2))
+				}
+			}
+			out := strings.TrimRight(b.String(), " ")
+			if bold && out != "" {
+				out = "\x1b[1m" + out + "\x1b[0m"
+			}
+			fmt.Fprintln(w, out)
+		}
+	}
+	if len(header) > 0 {
+		write(header, color)
 	}
 	for _, r := range rows {
-		fmt.Fprintln(tw, strings.Join(r, "\t"))
+		write(r, false)
 	}
-	tw.Flush()
 }
 
-// Truncate cuts s to n runes with an ellipsis, for table cells.
-func Truncate(s string, n int) string {
-	s = strings.ReplaceAll(strings.ReplaceAll(s, "\n", " "), "\t", " ")
-	r := []rune(s)
-	if len(r) <= n {
+// Width is the number of terminal cells s occupies: two per hanzi and other
+// East Asian wide runes, zero for ANSI SGR sequences and combining marks.
+func Width(s string) int {
+	return runewidth.StringWidth(stripSGR(s))
+}
+
+// stripSGR removes ANSI SGR sequences, which occupy no cells. Dim and the
+// header bold are the only escapes pretty output emits, but a cell copied from
+// elsewhere could carry a colour too.
+func stripSGR(s string) string {
+	if !strings.Contains(s, "\x1b[") {
 		return s
 	}
-	return string(r[:n-1]) + "…"
+	var b strings.Builder
+	for i := 0; i < len(s); {
+		if s[i] == 0x1b && i+1 < len(s) && s[i+1] == '[' {
+			j := i + 2
+			for j < len(s) && (s[j] == ';' || (s[j] >= '0' && s[j] <= '9')) {
+				j++
+			}
+			if j < len(s) && s[j] == 'm' {
+				i = j + 1
+				continue
+			}
+		}
+		b.WriteByte(s[i])
+		i++
+	}
+	return b.String()
+}
+
+// Truncate cuts s to n display cells with an ellipsis, for table cells. A cut
+// that lands inside a wide rune drops that rune rather than splitting it.
+func Truncate(s string, n int) string {
+	s = strings.ReplaceAll(strings.ReplaceAll(s, "\r", " "), "\n", " ")
+	s = strings.ReplaceAll(s, "\t", " ")
+	if n <= 0 {
+		return ""
+	}
+	if Width(s) <= n {
+		return s
+	}
+	const ellipsis = "…"
+	return runewidth.Truncate(s, n-runewidth.StringWidth(ellipsis), "") + ellipsis
 }
 
 // Dim wraps s in the faint SGR when colour is on.
