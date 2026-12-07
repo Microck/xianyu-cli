@@ -1,0 +1,23 @@
+{
+  "title": "xianyu-cli",
+  "pages": [
+    "index",
+    "---Getting started---",
+    "install",
+    "auth",
+    "configure",
+    "---Using it---",
+    "search",
+    "listings",
+    "currency",
+    "output",
+    "agents",
+    "examples",
+    "staying-unblocked",
+    "---Reference---",
+    "reference",
+    "mcp",
+    "exit-codes",
+    "troubleshooting"
+  ]
+}

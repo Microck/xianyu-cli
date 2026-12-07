@@ -1,0 +1,23 @@
+---
+title: mcp
+description: Serve the read commands over MCP
+---
+
+<Usage command="mcp" />
+
+Nine tools, one per read command. The tool list and the harness setup are on
+[MCP](/docs/mcp).
+
+<Flags command="mcp" />
+
+## mcp install
+
+<Usage command="mcp install" />
+
+Writes the server entry into a harness config and leaves the other entries
+alone, comments included. A second run reports `unchanged`.
+
+<Flags command="mcp install" />
+
+Files written: `~/.claude.json` for claude-code, `~/.codex/config.toml` for
+codex, and `~/.cursor/mcp.json` for cursor.

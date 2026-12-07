@@ -1,0 +1,50 @@
+---
+title: Command reference
+description: Every command, checked against the binary.
+---
+
+Each page here documents one command and its flags. The flag tables are read
+from the binary's own help output by `docs-site/scripts/gen-reference.mjs`, so a
+flag on these pages is a flag the CLI has.
+
+```bash
+make build
+node docs-site/scripts/gen-reference.mjs          # refresh lib/reference.json
+node docs-site/scripts/gen-reference.mjs --check  # what CI runs
+```
+
+<Callout type="info" title="Change the Go, not the table">
+  A flag table is generated. Edit the command's `Short`, `Long` or flag usage in
+  Go, rebuild, and regenerate. A hand edit to `lib/reference.json` is
+  overwritten.
+</Callout>
+
+## Shape of the command set
+
+Commands are noun-verb: the noun is the thing, the verb is what you do to it.
+
+```bash
+xianyu search "iphone 15"
+xianyu item 1045171414271
+xianyu user show 2200123456789
+xianyu me favorites
+xianyu agent 1045171414271
+```
+
+A noun with no verb prints its help and exits `0`. An unknown verb under a noun
+is exit `2` with a suggestion.
+
+## Global flags
+
+| flag | default | meaning |
+| --- | --- | --- |
+| `--profile NAME` | config default, else `default` | which profile acts (`XIANYU_PROFILE`) |
+| `--format` | `json` | `json`, `jsonl`, `pretty` or `toon` |
+| `--currency CODE` | config `currency`, else `CNY` | convert prices. `CNY` means no conversion and no call |
+| `--no-color` | off | also honours `NO_COLOR`, `TERM=dumb` and a non-TTY stdout |
+| `--error-format` | `text` | `text` or `json` (`XIANYU_ERROR_FORMAT`) |
+| `--no-input` | off | never prompt. Missing input is exit `2` |
+| `--debug` | off | one line per request and response on stderr, secrets redacted |
+| `--version` | | print the build version and exit |
+
+Every command receives all of them.

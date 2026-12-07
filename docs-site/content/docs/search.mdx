@@ -1,0 +1,83 @@
+---
+title: Search
+description: Keyword search with the filters the site's own search page offers.
+---
+
+```bash
+xianyu search [text...] [flags]
+```
+
+Search sends your keyword to the same gateway endpoint the web search page uses,
+with the filters that page has: the checkbox filters from its filter panel, the
+price and age ranges, the sort orders, and the place picker.
+
+Search needs a logged-in session. Goofish refuses signed guest searches from
+datacenter addresses with `RGV587` and returns nothing useful to guests in
+general.
+
+```bash
+xianyu search "iphone 15" --price-to 3000 --order newest --format pretty
+```
+
+## Filters
+
+Each checkbox in the site's filter panel has one flag, and `--days`, `--region`
+and `--order` cover the rest of the panel.
+
+<Flags command="search" />
+
+Filters combine. They are sent in the panel's own order, whatever order you
+write them in.
+
+```bash
+xianyu search 显卡 --free-shipping --days 7 --region 浙江/杭州
+xianyu search 手机 --new --appraised --curated --order credit
+```
+
+`--region` takes the Chinese place names the picker displays. A province alone
+matches the whole province, and a city or area narrows it.
+
+```bash
+xianyu search 相机 --region 浙江
+xianyu search 相机 --region 浙江/杭州
+xianyu search 相机 --region 浙江/杭州/西湖区
+```
+
+## Sort orders
+
+| `--order` | what it sorts by |
+| --- | --- |
+| `relevance` | the site's default ranking, no sort field sent |
+| `newest` | publish time, newest first |
+| `price_low_to_high` | price ascending |
+| `price_high_to_low` | price descending |
+| `price_drop` | recent price cuts, biggest first |
+| `credit` | seller credit, best first |
+
+## Paging
+
+`--page` starts at 1 and `--pages` fetches up to 5 pages in one command.
+`--limit N` stops after N items, and `0` keeps whole pages.
+
+```bash
+xianyu search 机械键盘 --price-from 200 --personal --limit 10
+xianyu search 相机 --pages 2
+xianyu search 相机 --page 3
+```
+
+`--pages` is capped at 5 because every page is one more request to Goofish's
+most defended endpoint, and bursts get an account blocked. Continue a long
+result set later with `--page`.
+
+The response is `{query, page, per_page, total, next_page, items}`.
+
+## What one row carries
+
+A search row is what the search page shows, not the detail page. `condition`,
+`brand`, `model` and `storage` come from the row's own badges, and
+`free_shipping`, `appraised`, `curated`, `has_video`, `uploaded`, `dropped_at`,
+`price_drop` and `wants` come from the badge row and the icon row.
+
+`seller_id` is empty on search. The answer carries an encrypted
+`seller_ref` instead of an account id, so a seller id has to come from
+`xianyu item`. The full field list is on [Output](/docs/output).

@@ -1,0 +1,65 @@
+---
+title: xianyu-cli
+description: Read Xianyu (Goofish) from the terminal. Search, listings, sellers, your own account, JSON by default.
+---
+
+Xianyu (闲鱼, Goofish) is a marketplace you reach through a phone app and a web
+page, with no public API. `xianyu` is one Go binary that signs in with your own
+account and exposes the site's reads as noun-verb commands that print JSON.
+
+That makes the marketplace scriptable. Pipe a search into `jq`, check a seller
+before you buy, or hand the read commands to an agent over MCP.
+
+<Cards>
+  <Card title="Install" href="/docs/install">
+    Installer, Homebrew, Scoop, npm, AUR or Go.
+  </Card>
+  <Card title="Log in" href="/docs/auth">
+    Scan a QR code with the phone app, or import cookies from a browser session.
+  </Card>
+  <Card title="Command reference" href="/docs/reference">
+    Every command and flag, checked against the binary.
+  </Card>
+  <Card title="Shopping-agent links" href="/docs/agents">
+    Turn a listing into a link a forwarding agent accepts.
+  </Card>
+  <Card title="Staying unblocked" href="/docs/staying-unblocked">
+    Pacing, the shared cooldown, and what a block means.
+  </Card>
+</Cards>
+
+## What it looks like
+
+```bash
+xianyu search "iphone 15" --price-to 3000 --order newest --format pretty
+xianyu item 1045171414271 --seller
+xianyu user show 2200123456789
+xianyu me favorites --limit 10
+```
+
+Commands print JSON by default, so a search pipes straight into a filter.
+
+```bash
+xianyu search 机械键盘 --personal --limit 20 \
+  | jq -r '.items[] | "\(.price)\t\(.title)"'
+```
+
+![Pretty search results in the terminal](/demos/search.gif)
+
+The [examples page](/docs/examples) has the four clips next to the commands that
+produced them.
+
+## What it will not do
+
+The CLI reads. It does not publish or edit listings, send messages, favorite an
+item, or solve a captcha. The write paths are left out on purpose: a mistake
+there costs an account, and the marketplace's own app already does them well.
+
+It also never automates the login box. Access comes from a QR code your phone
+approves, or from cookies you export yourself.
+
+<Callout type="warn" title="Unofficial">
+  Goofish publishes no API. The CLI talks to the same gateway the web client
+  uses, so it can break when the site changes. When that happens it stops with
+  exit `7` and a prefilled issue link rather than returning an empty page.
+</Callout>

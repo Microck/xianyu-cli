@@ -1,0 +1,19 @@
+---
+title: item
+description: Show one listing
+---
+
+<Usage command="item" />
+
+Reads the detail call. This is the only command that returns the numeric
+`seller_id` that `user show` and `user items` take.
+
+<Flags command="item" />
+
+`shipping_fee` is what delivery costs, and `0` is 包邮. `free_shipping` says the
+same thing as a boolean. `quantity` is how many units are for sale, `video`
+carries the clip's `play_url` and `cover`, and `appraised` marks a listing sold
+through 验货宝.
+
+`--agent` is built from the id and a template, so it adds no request. See
+[Shopping-agent links](/docs/agents).

@@ -1,0 +1,144 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+@source '../node_modules/fumadocs-ui/dist/**/*.js';
+
+/*
+ * Palette, sampled from the xianyu-cli logo:
+ *   gold   #f7be27  the brand accent
+ *   cream  #fade8c  the fish body
+ *   brown  #211008  the outline and the wordmark
+ *   white  #fcfcfc  the eyes
+ * Gold text fails contrast on white (1.70:1), so light mode uses a dark gold
+ * (#8a5f00, 5.65:1 on white) for links and buttons. Dark mode uses the gold
+ * itself (11.52:1 on the page ground) with brown text on top of it.
+ */
+:root {
+  color-scheme: light;
+
+  --color-fd-background: #fffdf7;
+  --color-fd-foreground: #211008;
+  --color-fd-card: #ffffff;
+  --color-fd-card-foreground: #211008;
+  --color-fd-popover: #ffffff;
+  --color-fd-popover-foreground: #211008;
+  --color-fd-muted: #f6f0e0;
+  --color-fd-muted-foreground: #5c4a2e;
+  --color-fd-border: #e7dbc4;
+  --color-fd-accent: #fdf1cf;
+  --color-fd-accent-foreground: #6b4a00;
+  --color-fd-primary: #8a5f00;
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-ring: #8a5f00;
+  --color-fd-secondary: #f6f0e0;
+  --color-fd-secondary-foreground: #211008;
+  --color-fd-overlay: rgb(33 16 8 / 30%);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --color-fd-background: #120a06;
+  --color-fd-foreground: #f8efe0;
+  --color-fd-card: #1b120c;
+  --color-fd-card-foreground: #f8efe0;
+  --color-fd-popover: #1b120c;
+  --color-fd-popover-foreground: #f8efe0;
+  --color-fd-muted: #1b120c;
+  --color-fd-muted-foreground: #c2ae90;
+  --color-fd-border: #2c1d11;
+  --color-fd-accent: #2a1f0c;
+  --color-fd-accent-foreground: #fade8c;
+  --color-fd-primary: #f7be27;
+  --color-fd-primary-foreground: #211008;
+  --color-fd-ring: #f7be27;
+  --color-fd-secondary: #1b120c;
+  --color-fd-secondary-foreground: #f8efe0;
+  --color-fd-overlay: rgb(0 0 0 / 50%);
+}
+
+/*
+ * fumadocs-ui sets the sidebar's greys in its own neutral palette with a
+ * `.dark #nd-sidebar` rule, which outranks the plain `.dark` block above. The
+ * whole palette is restated at the same specificity so the sidebar keeps the
+ * warm brown ground instead of turning neutral grey.
+ */
+#nd-sidebar {
+  --color-fd-muted: #f6f0e0;
+  --color-fd-secondary: #f6f0e0;
+  --color-fd-muted-foreground: #5c4a2e;
+  background-color: var(--color-fd-background);
+  border-color: transparent;
+}
+
+.dark #nd-sidebar {
+  --color-fd-muted: #1b120c;
+  --color-fd-secondary: #22170e;
+  --color-fd-muted-foreground: #c2ae90;
+  background-color: var(--color-fd-background);
+  border-color: transparent;
+}
+
+/*
+ * Callouts keep their semantic hue (info blue, warning amber, idea violet) but
+ * are tuned to sit on the warm ground: the light mode tints are warmer and the
+ * dark mode ones deeper, so no block reads as a foreign white card.
+ */
+:root {
+  --color-fd-info: oklch(52% 0.16 255);
+  --color-fd-warning: oklch(58% 0.14 62);
+  --color-fd-error: oklch(54% 0.19 25);
+  --color-fd-success: oklch(52% 0.14 150);
+  --color-fd-idea: oklch(55% 0.17 300);
+}
+
+.dark {
+  --color-fd-info: oklch(74% 0.13 250);
+  --color-fd-warning: oklch(80% 0.14 80);
+  --color-fd-error: oklch(72% 0.16 25);
+  --color-fd-success: oklch(76% 0.15 150);
+  --color-fd-idea: oklch(76% 0.14 305);
+}
+
+::selection {
+  background-color: rgb(247 190 39 / 30%);
+}
+
+.dark ::selection {
+  background-color: rgb(247 190 39 / 45%);
+}
+
+.prose {
+  --tw-prose-body: color-mix(in oklab, var(--color-fd-foreground) 88%, transparent);
+  --tw-prose-headings: var(--color-fd-foreground);
+  --tw-prose-links: var(--color-fd-primary);
+  --tw-prose-code: var(--color-fd-primary);
+}
+
+.prose :where(code):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+  border: none;
+  background-color: color-mix(in oklab, var(--color-fd-primary) 12%, transparent);
+}
+
+@layer utilities {
+  button[data-search-full] {
+    background-color: var(--color-fd-background);
+  }
+
+  figure.shiki {
+    background-color: var(--color-fd-card);
+  }
+}
+
+/*
+ * Motion: short, physical, and dropped entirely when the reader asks for less.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  a,
+  button {
+    transition:
+      color 150ms cubic-bezier(0.175, 0.885, 0.32, 1.1),
+      background-color 150ms cubic-bezier(0.175, 0.885, 0.32, 1.1);
+  }
+}

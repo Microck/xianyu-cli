@@ -1,0 +1,18 @@
+---
+title: agent
+description: Turn a listing into shopping-agent links
+---
+
+<Usage command="agent" />
+
+The templates and the notes are on [Shopping-agent links](/docs/agents).
+
+<Flags command="agent" />
+
+`ITEM` is a Goofish item id, a Goofish or `2.taobao.com` item URL, or an
+`m.tb.cn` share link. A share link is followed once, with no cookie and no
+session, to learn the id it names. No session is needed for the conversion
+itself.
+
+With no `--agent` the command prints every agent in table order, or the config's
+`default_agent` when one is set.

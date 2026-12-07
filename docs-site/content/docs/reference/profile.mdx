@@ -1,0 +1,30 @@
+---
+title: profile
+description: Manage named accounts
+---
+
+## profile list
+
+<Usage command="profile list" />
+
+Prints each profile with its session, the account it belongs to, and whether it
+is the default.
+
+<Flags command="profile list" />
+
+## profile use
+
+<Usage command="profile use" />
+
+Makes one profile the default.
+
+<Flags command="profile use" />
+
+## profile remove
+
+<Usage command="profile remove" />
+
+Deletes the session and the config entry, and asks unless `--yes` is given.
+`auth logout` only forgets the session.
+
+<Flags command="profile remove" />

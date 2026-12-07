@@ -1,0 +1,15 @@
+# Build output and dependencies. Keep next-env.d.ts: `next` regenerates it and
+# the tsconfig references it, so a checkout without it fails to typecheck.
+node_modules/
+.next/
+.source/
+out/
+# Refreshed from the repository by scripts/sync-assets.mjs on every build, so
+# there is one source of truth: scripts/install.sh, images/demos/ and
+# .github/assets. Nothing here can go stale against them.
+public/install.sh
+public/demos/
+public/xianyu-cli-logo-light.svg
+public/xianyu-cli-logo-dark.svg
+public/xianyu-cli-icon.svg
+*.tsbuildinfo

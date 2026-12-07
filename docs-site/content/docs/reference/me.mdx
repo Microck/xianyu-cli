@@ -1,0 +1,32 @@
+---
+title: me
+description: Your own profile, listings and favorites
+---
+
+## me show
+
+<Usage command="me show" />
+
+Reads the profile header and checks that the answer names your session's own id.
+That check is what makes it a proof that the session works, so it doubles as
+`auth status --check`.
+
+<Flags command="me show" />
+
+## me listings
+
+<Usage command="me listings" />
+
+Lists your own listings.
+
+<Flags command="me listings" />
+
+## me favorites
+
+<Usage command="me favorites" />
+
+Lists the items you hearted on Goofish.
+
+<Flags command="me favorites" />
+
+`--limit` is the page size on both, 1 to 50, not a total. `--page` starts at 1.

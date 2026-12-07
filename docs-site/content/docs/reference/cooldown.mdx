@@ -1,0 +1,22 @@
+---
+title: cooldown
+description: Show the cooldown after a block
+---
+
+<Usage command="cooldown" />
+
+Every process honours one shared cooldown after Goofish blocks a request. Until
+it ends, no command sends anything. This command shows the cooldown: when it
+started, when it ends, how long is left, the cause and the request interval.
+
+<Flags command="cooldown" />
+
+## cooldown clear
+
+<Usage command="cooldown clear" />
+
+Clearing early sends requests while Goofish is still likely to refuse them,
+which extends the block. The cooldown clears itself when it ends, so clear it
+only once Xianyu works normally in your browser.
+
+<Flags command="cooldown clear" />

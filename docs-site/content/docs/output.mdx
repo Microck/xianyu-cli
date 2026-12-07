@@ -1,0 +1,137 @@
+---
+title: Output
+description: Formats, the listing shape, the error envelope and exit codes.
+---
+
+Commands print JSON by default. Errors go to stderr, so a script reads stdout
+and checks `$?` independently.
+
+## Formats
+
+| `--format` | what it prints |
+| --- | --- |
+| `json` | one document, two-space indent, HTML not escaped |
+| `jsonl` | one item per line for every list command. A single-object command is one line. An empty list still prints its envelope once, so the page and total are not lost |
+| `pretty` | a per-command table, then a short hint line where one helps (the next page, the rate used). Columns are padded by display width, so Chinese and Latin share one grid, and a truncated cell cuts at a display width |
+| `toon` | the same field names, compacted for model context |
+
+```bash
+xianyu search iphone --limit 3 --format jsonl
+xianyu item 1045171414271 --format toon
+```
+
+Colour follows `NO_COLOR`, `TERM=dumb` and a piped stdout. `--no-color` switches
+it off explicitly.
+
+## A listing
+
+Search rows and list rows share the `Item` shape. A search row fills only the
+fields the search page shows.
+
+| field | where it comes from |
+| --- | --- |
+| `id`, `title`, `price`, `currency`, `price_text`, `url` | every listing command |
+| `price_converted`, `original_price_converted` | only with `--currency`: `{amount, currency}` next to the yuan fields, which stay untouched |
+| `original_price` | the price before a cut |
+| `condition`, `brand`, `model`, `storage` | the `fishTags` badges on search, the `itemLabelExtList` spec lines on `item` |
+| `uploaded` | only the publish-age badge (`3小时前发布`); a spec badge never fills it |
+| `dropped_at`, `price_drop` | the price-cut badges (`25分钟前降价`, `累计降价15%`) |
+| `wants` | the `26人想要` badge |
+| `free_shipping` | the `包邮` icon badge on search, `transportFee` 0 or the `包邮` tag on `item` |
+| `appraised` | the 验货宝 icon badge on search, `appraiseInfo` on `item` |
+| `curated` | the 严选 icon badge. Search only |
+| `has_video` | the video flag a search row sends |
+| `shipping_fee` | `item` only: `transportFee` in yuan, where `0` means 包邮. Absent when the answer has no fee field, which is not the same fact |
+| `quantity` | `item` only: how many units are for sale |
+| `video` | `item` only: `{play_url, cover, width, height}`. Search says only whether a clip exists |
+| `labels` | every badge with no field of its own: `credit`, `seller_badge`, `old_price`, and `tag` for an id the CLI cannot place |
+| `seller_id` | the numeric account id, on `item` and the listing pages. Empty on search |
+| `seller_ref` | search only: the encrypted handle search sends instead of an id. Not a `userId`, and no command takes it |
+| `images`, `created_at` | search and the listing pages |
+| `description`, `status`, `views`, `collected` | `item` only |
+| `location` | `item` only: the seller's publish city |
+
+A badge is named by its `labelId`, not by the row it prints on. One badge row
+holds the condition, brand and connection type as well as the publish age, so a
+field reads its own badge and nothing else. A badge with an unknown id keeps its
+text as a neutral `tag` label instead of being guessed into a field.
+
+## A seller
+
+`user show` and the seller block of `item` share the `Seller` shape: `id`,
+`nick`, `city`, `items`, `reply_ratio` and `good_rate` as percentages, `zhima`,
+`tags`, `level` and `url`. The paged listing commands add `listings`, `page` and
+`next_page` to the same object.
+
+## Agent links
+
+`item --agent` adds an `agent_links` array next to the listing.
+
+```json
+"agent_links": [
+  { "agent": "superbuy", "name": "Superbuy", "url": "https://www.superbuy.com/en/page/buy/?..." },
+  { "agent": "acbuy", "name": "ACBuy", "url": "https://www.acbuy.com/product?url=..." }
+]
+```
+
+`note` appears only on an unverified row, and it opens `unverified:` and names
+the check that failed. `toon` carries the same fields. In `pretty`, each link is
+a row of the item table, keyed `agent NAME`, and its note sits on the next line
+in the same value column.
+
+## The rate block
+
+A response whose prices were converted carries one `rate` at the top level,
+shared by every row: `{currency, rate, date, source}`. See
+[Currency](/docs/currency).
+
+## Errors
+
+Errors are readable text by default. A script can ask for the envelope.
+
+```bash
+xianyu --error-format json item 42
+```
+
+```json
+{
+  "code": 4,
+  "category": "not_found",
+  "retryable": false,
+  "message": "no item with that id",
+  "http_status": 200,
+  "endpoint": "mtop.taobao.idle.pc.detail/1.0",
+  "suggested_commands": ["xianyu search ..."]
+}
+```
+
+`category` is stable and worth branching on. The prose in `message` is not. For
+an API change the envelope also carries a prefilled `issue_url`, so filing a
+report is one click. It never includes your argument values.
+
+## Exit codes
+
+| code | meaning |
+| --- | --- |
+| `0` | success, including nothing to report |
+| `1` | generic failure |
+| `2` | usage: bad flags, bad id, page cap, request budget, cancelled prompt |
+| `3` | auth: no session, rejected session, or an mtop token error twice |
+| `4` | not found: item or seller |
+| `5` | blocked: any risk-control refusal, or any request during the cooldown |
+| `6` | network or timeout |
+| `7` | API changed: a known endpoint answered with an unexpected shape |
+| `130` | interrupted |
+
+Branch on `0`, retry `6`, and stop on the rest. Never retry a `5`: the CLI has
+already paused every request to Goofish, and a retry fails at once.
+
+```bash
+xianyu search iphone --limit 3 > out.json
+case $? in
+  0) jq -r '.items[].title' out.json ;;
+  5) echo "blocked; see: xianyu cooldown" >&2 ;;
+  6) echo "network; retry later" >&2 ;;
+  *) echo "search failed" >&2 ;;
+esac
+```

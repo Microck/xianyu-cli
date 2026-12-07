@@ -1,0 +1,143 @@
+---
+title: Configure
+description: The five config keys, profiles and the proxy.
+---
+
+`config.toml` holds five settings and nothing secret. All five are strings, so a
+profile named `true` stays a name.
+
+```bash
+xianyu config path
+xianyu config list
+xianyu config get request_interval
+xianyu config set request_interval 3s
+```
+
+<Flags command="config list" />
+
+## The keys
+
+<TypeTable
+  type={{
+    default_profile: {
+      description: 'The profile a command acts as when --profile is absent.',
+      type: 'string',
+      default: 'default',
+    },
+    request_interval: {
+      description:
+        'The gap between two mtop calls. The floor is 350ms. See Staying unblocked.',
+      type: 'duration',
+      default: '2s',
+    },
+    proxy: {
+      description:
+        'An http, https, socks5 or socks5h proxy for Goofish traffic. A proxy with credentials is refused here.',
+      type: 'string',
+      default: 'none',
+    },
+    currency: {
+      description:
+        'Convert prices into this code. CNY means no conversion and no network call.',
+      type: 'string',
+      default: 'CNY',
+    },
+    default_agent: {
+      description:
+        'The shopping agent that xianyu agent and item --agent link when --agent is absent.',
+      type: 'string',
+      default: 'none',
+    },
+  }}
+/>
+
+Values are validated before anything is written. A bad interval, a proxy with
+credentials, a currency code that is not three letters, an agent without a
+Xianyu link, and an unknown key are all refused, with exit `2`.
+
+## Precedence
+
+Each setting resolves in the same order: the flag, then the config, then the
+built-in default.
+
+| setting | flag | config | environment | default |
+| --- | --- | --- | --- | --- |
+| profile | `--profile` | `default_profile` | `XIANYU_PROFILE` | `default` |
+| currency | `--currency` | `currency` | - | `CNY` |
+| interval | - | `request_interval` | - | `2s` |
+| proxy | - | `proxy` | `XIANYU_PROXY` | none |
+| agent | `--agent` | `default_agent` | - | every agent |
+
+## The proxy
+
+`XIANYU_PROXY` beats the config's `proxy`. Use it whenever the proxy has
+credentials, because `config.toml` is world-readable and `config set` refuses a
+credentialed proxy.
+
+```bash
+export XIANYU_PROXY="socks5h://user:pass@127.0.0.1:1080"
+xianyu config set proxy http://127.0.0.1:8080
+```
+
+All Goofish traffic goes through the proxy, the session engine's renewals
+included. If the proxy is unreachable the request fails with exit `6`. The CLI
+never falls back to a direct connection.
+
+A running engine keeps the proxy it started with. A command configured with a
+different proxy refuses to attach rather than sending through the wrong route.
+
+## Global flags
+
+These work on every command. Every one of them is also documented on the page
+for the command you are running.
+
+<TypeTable
+  type={{
+    '--profile': { type: 'string', description: 'Which profile acts. Environment: XIANYU_PROFILE.' },
+    '--format': {
+      type: 'string',
+      default: 'json',
+      description: 'json, jsonl, pretty or toon. See Output.',
+    },
+    '--currency': {
+      type: 'string',
+      default: 'config, else CNY',
+      description: 'Convert prices into this code. See Currency.',
+    },
+    '--no-color': {
+      type: 'boolean',
+      description: 'Switch colour off. NO_COLOR, TERM=dumb and a piped stdout do the same.',
+    },
+    '--error-format': {
+      type: 'string',
+      default: 'text',
+      description: 'text or json. Environment: XIANYU_ERROR_FORMAT.',
+    },
+    '--no-input': {
+      type: 'boolean',
+      description: 'Never prompt. Missing input becomes exit 2.',
+    },
+    '--debug': {
+      type: 'boolean',
+      description: 'One line per request and response on stderr. Cookie values are redacted.',
+    },
+    '--version': { type: 'boolean', description: 'Print the build version and exit.' },
+  }}
+/>
+
+## Profiles
+
+A profile is one named account with its own session and its own config entry.
+
+```bash
+xianyu auth login --profile alt
+xianyu profile list
+xianyu profile use alt
+xianyu search "iphone 15" --profile alt
+xianyu profile remove alt --yes
+```
+
+<Flags command="profile remove" />
+
+`profile remove` deletes the session and the config entry, and asks unless
+`--yes` is given. `auth logout` only forgets the session and keeps the config.

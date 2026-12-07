@@ -1,0 +1,29 @@
+---
+title: user
+description: Show a seller and their listings
+---
+
+## user show
+
+<Usage command="user show" />
+
+Reads the profile header: nick, city, listing count, the 24 hour reply rate, the
+good rate, credit tags and the account level.
+
+<Flags command="user show" />
+
+## user items
+
+<Usage command="user items" />
+
+Lists a seller's live listings.
+
+<Flags command="user items" />
+
+`--limit` is the page size, 1 to 50, not a total. So `--page 2 --limit 5` is rows
+6 to 10.
+
+<Callout type="info" title="Where the id comes from">
+  A search answer carries no numeric seller id. Take `seller_id` from
+  `xianyu item` and pass it here.
+</Callout>

@@ -1,0 +1,87 @@
+---
+title: auth
+description: Log in, inspect or remove the session
+---
+
+## auth login
+
+<Usage command="auth login" />
+
+Prints a QR code unless you pass a cookie export. Both paths are described on
+[Log in](/docs/auth).
+
+<Flags command="auth login" />
+
+`--cookies` and `--cookies-stdin` are exclusive. So are `--service` and
+`--no-service`.
+
+## auth status
+
+<Usage command="auth status" />
+
+Without `--check` the command touches nothing and works offline.
+
+<Flags command="auth status" />
+
+## auth refresh
+
+<Usage command="auth refresh" />
+
+Asks the engine to renew the mtop token now. It fails when Goofish has revoked
+the login, and then only a new `auth login` helps.
+
+<Flags command="auth refresh" />
+
+## auth logout
+
+<Usage command="auth logout" />
+
+Forgets the active profile's session and keeps its config. It never prompts, so
+`--yes` is only for symmetry.
+
+<Flags command="auth logout" />
+
+## auth service
+
+<Usage command="auth service" />
+
+### enable
+
+<Usage command="auth service enable" />
+
+Installs a systemd user unit on Linux and refuses elsewhere. The unit carries
+the binary's absolute paths and `XIANYU_PROXY`, never a credential.
+
+<Flags command="auth service enable" />
+
+### disable
+
+<Usage command="auth service disable" />
+
+Removes the unit. The engine keeps running until it goes idle.
+
+<Flags command="auth service disable" />
+
+### status
+
+<Usage command="auth service status" />
+
+Inspects the engine without starting it.
+
+<Flags command="auth service status" />
+
+### run
+
+<Usage command="auth service run" />
+
+Keeps renewal running in the foreground, for a container or another supervisor.
+
+<Flags command="auth service run" />
+
+### stop
+
+<Usage command="auth service stop" />
+
+Stops an idle engine without deleting credentials.
+
+<Flags command="auth service stop" />

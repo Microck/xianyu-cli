@@ -1,0 +1,173 @@
+---
+title: Log in
+description: Scan a QR code with the phone app, or import cookies from a browser session.
+---
+
+Goofish has no password API worth using. Its web login is a QR code that the
+phone app approves, so the CLI supports that flow directly, plus a cookie
+import from a browser session you already have.
+
+Either way the cookies end up in the bundled
+[Galleton](https://github.com/Microck/galleton) session engine. The CLI itself
+never holds a cookie value.
+
+## QR login
+
+```bash
+xianyu auth login
+```
+
+The CLI asks `passport.goofish.com` for a login code, draws it in the terminal
+with half-block characters, and polls until the code changes state. It prints
+the raw URL under the code as well, for a terminal that cannot draw it.
+
+<Steps>
+<Step>
+### Run the command
+
+```bash
+xianyu auth login
+```
+
+A QR code appears in the terminal.
+</Step>
+<Step>
+### Scan it with the Xianyu app
+
+Open the app on your phone and scan the code. Its camera entry sits in the
+search bar.
+</Step>
+<Step>
+### Confirm on the phone
+
+The phone authorises the desktop. There is no browser, no captcha and no
+password anywhere in this flow.
+</Step>
+<Step>
+### Answer the renewal question
+
+After a successful login the CLI asks one question:
+
+```text
+Keep the session renewed in the background? [y/N]
+```
+
+`y` runs `xianyu auth service enable`. `--service` and `--no-service` answer
+without asking. `--no-input`, a non-terminal and an already configured service
+all skip the question.
+</Step>
+</Steps>
+
+| status | what happens next |
+| --- | --- |
+| `NEW` | a fresh code is drawn, waiting for the scan |
+| `SCANED` | the same code, now waiting for the confirm on the phone |
+| `CONFIRMED` | the CLI exchanges the code for cookies and stores the session |
+| `EXPIRED` | one replacement code is drawn. A second expiry, or one after `--timeout`, is exit `3` |
+| `CANCELED` | the login was cancelled on the phone |
+
+`--timeout` bounds the whole flow. The default is `3m`.
+
+## Cookie import
+
+If you already use Xianyu in a browser, an export is faster than a scan.
+
+```bash
+xianyu auth login --cookies ~/Downloads/www.goofish.com_cookies.txt
+cat cookies.txt | xianyu auth login --cookies-stdin
+```
+
+The CLI reads four formats:
+
+- Netscape `cookies.txt`.
+- Cookie-Editor JSON exports.
+- EditThisCookie JSON exports.
+- A bare `Cookie: name=value; name=value` header.
+
+A whole-browser export is fine. Only `goofish.com` and `taobao.com` cookies are
+kept. `--domain HOST` accepts cookies from one extra host. The default is
+`www.goofish.com`, and imported cookies keep their own domains.
+
+Login validates before it commits. The CLI imports the cookies into a new
+engine session, reads the account through it, and only then repoints
+`credentials.toml` at the new session and deletes the replaced one. A rejected
+import is removed from the vault, and the previous session stays.
+
+<Callout type="warn" title="Cookie export handles your session">
+  A cookie export is a live credential. Do not paste it into a chat, a commit or
+  an issue. The CLI reads the file you name and passes it to the engine.
+</Callout>
+
+## The session engine
+
+The cookies live in Galleton's encrypted vault at
+`$XDG_CONFIG_HOME/xianyu-cli/galleton/`, never in `credentials.toml`. The
+engine attaches them to every account request and keeps whatever Goofish sets
+in return.
+
+- **The mtop token rotates constantly.** `_m_h5_tk` is the gateway's session
+  token. The engine renews it through Goofish's guest-safe home feed call every
+  five minutes while it runs. A command also reads the cookie header back after
+  each call, so it signs with the current token.
+- **Four cookies are protected.** `cookie2`, `unb`, `sgcookie` and `_tb_token_`
+  are never replaced by a renewal. The renewal endpoint answers with
+  `cookie2=...; Max-Age=-1`; without the protected list the engine would delete
+  the real session on its first rotation.
+- **The engine runs only while commands do.** It starts with the first command
+  that needs the account and stops ten seconds after the last one exits. Every
+  command rotates the token on its own, so unattended renewal is optional.
+
+## Session commands
+
+```bash
+xianyu auth status          # local metadata; works offline
+xianyu auth status --check  # ask the engine and Goofish; proves the session
+xianyu auth refresh         # renew the mtop token now
+xianyu auth logout          # forget this profile's session, keep its config
+```
+
+`auth status` prints the profile, the account id and nick, the engine's state,
+the last and next renewal, the cookie count, and the cooldown while one lasts.
+
+`auth refresh` fails when Goofish has revoked the login. Only a new
+`auth login` helps then.
+
+## Renewal between commands
+
+```bash
+xianyu auth service run       # foreground, for a container or another supervisor
+xianyu auth service enable    # a systemd user unit, started at login
+xianyu auth service status
+xianyu auth service disable   # remove the unit
+xianyu auth service stop      # stop an idle engine without deleting credentials
+```
+
+`enable` is Linux only. Elsewhere it refuses and points at `service run`. The
+unit carries the binary's absolute paths and `XIANYU_PROXY`, never a credential.
+
+## Profiles
+
+Each account gets its own session and its own config entry.
+
+```bash
+xianyu auth login --profile alt
+xianyu profile list
+xianyu profile use alt
+xianyu search "iphone 15" --profile alt
+xianyu profile remove alt --yes
+```
+
+`--profile` beats the config's `default_profile`, which beats `default`.
+`XIANYU_PROFILE` sets the same value from the environment.
+
+`profile remove` deletes the session and the config entry. `auth logout` only
+forgets the session.
+
+## Protect the vault
+
+The vault's API token and key administer every session in it. Encryption does
+not protect against another program running as you, so treat the directory like
+a password. Do not share it, commit it or back it up in public.
+
+`--debug` redacts every cookie value of 16 bytes or more, so a debug log never
+carries a credential.

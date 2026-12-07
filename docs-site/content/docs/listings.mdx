@@ -1,0 +1,104 @@
+---
+title: Listings and sellers
+description: Open one listing, read a seller, and read your own account.
+---
+
+Five commands read listings, and they share one shape. Detail carries more
+fields than a list row because the detail answer carries more.
+
+| command | request | what it returns |
+| --- | --- | --- |
+| `xianyu item ID` | the detail call | one listing, with specs, description, photos, delivery, video and seller |
+| `xianyu user show ID` | the profile header | one seller |
+| `xianyu user items ID` | the paged listing call | one seller's live listings |
+| `xianyu me show` | the profile header | your own account |
+| `xianyu me listings` | the paged listing call | your own listings |
+| `xianyu me favorites` | the favorites call | the items you hearted |
+
+## One listing
+
+```bash
+xianyu item ID [flags]
+```
+
+`ID` is a bare Goofish id or a `www.goofish.com/item?id=...` URL.
+
+```bash
+xianyu item 1045171414271 --format pretty
+xianyu item https://www.goofish.com/item?id=1045171414271 --seller --format pretty
+```
+
+<Flags command="item" />
+
+The detail answer is the only place the CLI sees these fields:
+
+| field | what it holds |
+| --- | --- |
+| `price`, `original_price` | the price of record and the price before any cut |
+| `shipping_fee` | what delivery costs in yuan. `0` means 包邮; the key is absent when the answer carries no fee at all, which is a different fact |
+| `free_shipping` | the same fact as `shipping_fee` 0, as a boolean |
+| `quantity` | how many units the listing sells |
+| `video` | `{play_url, cover, width, height}` when the listing has a clip |
+| `appraised` | the listing goes through 验货宝 inspection before the buyer confirms |
+| `condition`, `brand`, `model`, `storage` | the structured spec lines |
+| `description`, `status`, `views`, `collected` | the seller's text and the listing's counts |
+| `location` | the seller's publish city |
+| `seller_id` | the numeric account id, which `user show` and `user items` take |
+
+`--seller` adds the seller block to pretty output. The seller fields are always
+in the JSON.
+
+### Agent links on a listing
+
+`--agent NAME[,NAME...]` adds an `agent_links` array, one row per named agent.
+With no `--agent`, the config's `default_agent` applies.
+
+```bash
+xianyu item 1045171414271 --agent superbuy,acbuy --format pretty
+```
+
+The link is built from the id and a template, so the flag adds no request. See
+[Shopping-agent links](/docs/agents).
+
+## A seller
+
+```bash
+xianyu user show ID
+xianyu user items ID [--page N] [--limit N]
+```
+
+`user show` prints the public profile: nick, city, listing count, the 24 hour
+reply rate, the good rate, credit tags and the account level. `user items`
+lists that seller's live listings.
+
+<Flags command="user show" />
+
+<Flags command="user items" />
+
+`--page` starts at 1. `--limit` is the page size, 1 to 50, not a total. So
+`--page 2 --limit 5` is rows 6 to 10.
+
+The seller shape is `{id, nick, city, items, reply_ratio, good_rate, zhima,
+tags, level, url}`. `reply_ratio` and `good_rate` are percentages. The paged
+commands add `listings`, `page` and `next_page` to the same object.
+
+<Callout type="info" title="Where a seller id comes from">
+  Search never sends a numeric seller id, so `user show` and `user items` need
+  an id from `xianyu item`. That is the `seller_id` field of the detail answer.
+</Callout>
+
+## Your own account
+
+```bash
+xianyu me show
+xianyu me listings [--page N] [--limit N]
+xianyu me favorites [--page N] [--limit N]
+```
+
+`me show` reads the profile header and checks that the answer names the
+session's own id. That check is what makes it a proof that the session still
+works, so it doubles as `auth status --check`.
+
+<Flags command="me listings" />
+
+`me listings` and `me favorites` take the same paging bounds as `user items`.

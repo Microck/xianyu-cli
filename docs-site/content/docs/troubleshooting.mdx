@@ -1,0 +1,113 @@
+---
+title: Troubleshooting
+description: Common failures and what each one means.
+---
+
+Start with `xianyu doctor`. It prints one line per check and names the one that
+failed. Every error carries an exit code, and `--error-format json` turns the
+code and category into a shape a script can branch on.
+
+```bash
+xianyu doctor
+xianyu --error-format json doctor
+```
+
+## "profile ... has no session" (exit 3)
+
+Nothing is stored for the active profile. Run `xianyu auth login`, or pass the
+profile that has a session.
+
+```bash
+xianyu profile list
+xianyu auth login --profile alt
+```
+
+## The session was rejected (exit 3)
+
+Goofish refused the stored cookies. Try a renewal first, then a fresh login.
+
+```bash
+xianyu auth refresh
+xianyu auth login
+```
+
+`FAIL_SYS_SESSION_EXPIRED` means the login is gone, and only a new `auth login`
+helps. An mtop token error (`FAIL_SYS_TOKEN_EMPTY`, `FAIL_SYS_TOKEN_EXPIRED`)
+gets exactly one transparent retry before it is exit `3`, so seeing the code at
+all means the retry failed too.
+
+## Blocked (exit 5)
+
+Read [Staying unblocked](/docs/staying-unblocked). The short version: do not
+retry, wait out the cooldown, and clear any check in your normal browser.
+
+If `doctor` exits `5` at the cooldown check and never reaches the gateway, that
+is the design. The cooldown skips the network checks because sending them is
+what it forbids.
+
+## Network (exit 6)
+
+Goofish or the rate host did not answer, or a proxy refused the connection. The
+CLI never falls back to a direct connection when a proxy is configured, so check
+the proxy first.
+
+```bash
+xianyu config get proxy
+env | grep XIANYU_PROXY
+xianyu doctor
+```
+
+A converted price is never printed from a rate the CLI could not get. No cache
+and a failed fetch is exit `6`, not a yuan price dressed as euros.
+
+## API changed (exit 7)
+
+Goofish answered a known endpoint with a shape the CLI does not understand, or
+something answered with an HTML page in Goofish's place. The error carries a
+prefilled issue link with the endpoint, the HTTP status and a trimmed body
+excerpt. It never includes your argument values, so filing it is one click.
+
+An HTML page without a risk-control marker is reported as a network failure, not
+a block. A proxy error page and a captive portal both look like that, and
+treating one as a block would start a three hour cooldown for nothing.
+
+## The QR code does not draw
+
+The terminal cannot draw half-block characters, or the locale is not UTF-8. The
+CLI prints the raw URL under the code either way, so open that URL on the phone
+or type it in. `--timeout` bounds the wait.
+
+## The login expires every few commands
+
+The engine renews the token while commands run and stops ten seconds after the
+last one exits. To keep it renewing between commands:
+
+```bash
+xianyu auth service enable    # linux with systemd
+xianyu auth service status
+```
+
+`auth service run` does the same in the foreground, for a container or another
+supervisor.
+
+## "config.toml is world-readable" when setting a proxy
+
+A proxy with credentials must not be written to `config.toml`. Pass it in the
+environment instead.
+
+```bash
+export XIANYU_PROXY="socks5h://user:pass@127.0.0.1:1080"
+```
+
+## The rate fetch fails
+
+The rate comes from `api.frankfurter.dev` over plain HTTP. If that host is
+blocked, a cached table is used and the staleness is announced on stderr. With
+no cache the command is exit `6`. Set `currency` back to `CNY` to skip the call
+entirely.
+
+## Where the logs are
+
+`--debug` writes one line per request and response to stderr. Cookie values of
+16 bytes or more are redacted and error bodies are trimmed, so a debug log never
+carries a credential.

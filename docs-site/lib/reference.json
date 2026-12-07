@@ -1,0 +1,413 @@
+{
+  "search": {
+    "path": "search",
+    "usage": "xianyu search [text...] [flags]",
+    "flags": [
+      {
+        "flag": "--appraised",
+        "short": "",
+        "type": "",
+        "description": "验货宝 (sold through the inspection service)",
+        "default": ""
+      },
+      {
+        "flag": "--curated",
+        "short": "",
+        "type": "",
+        "description": "严选 (curated listings)",
+        "default": ""
+      },
+      {
+        "flag": "--days",
+        "short": "",
+        "type": "int",
+        "description": "only listings published in the last N days (the site offers 3, 7, 14)",
+        "default": ""
+      },
+      {
+        "flag": "--free-shipping",
+        "short": "",
+        "type": "",
+        "description": "包邮 (free delivery)",
+        "default": ""
+      },
+      {
+        "flag": "--good-shop",
+        "short": "",
+        "type": "",
+        "description": "超赞鱼小铺 (top-rated fish shop sellers)",
+        "default": ""
+      },
+      {
+        "flag": "--limit",
+        "short": "",
+        "type": "int",
+        "description": "stop after this many items (0 = whole pages)",
+        "default": ""
+      },
+      {
+        "flag": "--new",
+        "short": "",
+        "type": "",
+        "description": "全新 (brand new)",
+        "default": ""
+      },
+      {
+        "flag": "--order",
+        "short": "",
+        "type": "string",
+        "description": "order: relevance, newest, price_low_to_high, price_high_to_low, price_drop, credit",
+        "default": ""
+      },
+      {
+        "flag": "--page",
+        "short": "",
+        "type": "int",
+        "description": "first result page",
+        "default": "1"
+      },
+      {
+        "flag": "--pages",
+        "short": "",
+        "type": "int",
+        "description": "how many pages to fetch (max 5)",
+        "default": "1"
+      },
+      {
+        "flag": "--personal",
+        "short": "",
+        "type": "",
+        "description": "个人闲置 (private sellers only)",
+        "default": ""
+      },
+      {
+        "flag": "--price-from",
+        "short": "",
+        "type": "float",
+        "description": "minimum price in yuan",
+        "default": ""
+      },
+      {
+        "flag": "--price-to",
+        "short": "",
+        "type": "float",
+        "description": "maximum price in yuan",
+        "default": ""
+      },
+      {
+        "flag": "--region",
+        "short": "",
+        "type": "string",
+        "description": "only listings from a place: PROVINCE[/CITY[/AREA]] in Chinese (浙江, 浙江/杭州)",
+        "default": ""
+      },
+      {
+        "flag": "--resell",
+        "short": "",
+        "type": "",
+        "description": "转卖 (resale of a recent purchase)",
+        "default": ""
+      }
+    ]
+  },
+  "item": {
+    "path": "item",
+    "usage": "xianyu item ID [flags]",
+    "flags": [
+      {
+        "flag": "--agent",
+        "short": "",
+        "type": "strings",
+        "description": "add these agents' buy links (repeatable or comma separated; default the config's default_agent)",
+        "default": ""
+      },
+      {
+        "flag": "--seller",
+        "short": "",
+        "type": "",
+        "description": "show the seller block in pretty output",
+        "default": ""
+      }
+    ]
+  },
+  "user show": {
+    "path": "user show",
+    "usage": "xianyu user show ID [flags]",
+    "flags": []
+  },
+  "user items": {
+    "path": "user items",
+    "usage": "xianyu user items ID [flags]",
+    "flags": [
+      {
+        "flag": "--limit",
+        "short": "",
+        "type": "int",
+        "description": "listings per page (the page size, not a total)",
+        "default": "20"
+      },
+      {
+        "flag": "--page",
+        "short": "",
+        "type": "int",
+        "description": "result page",
+        "default": "1"
+      }
+    ]
+  },
+  "me show": {
+    "path": "me show",
+    "usage": "xianyu me show [flags]",
+    "flags": []
+  },
+  "me listings": {
+    "path": "me listings",
+    "usage": "xianyu me listings [flags]",
+    "flags": [
+      {
+        "flag": "--limit",
+        "short": "",
+        "type": "int",
+        "description": "listings per page (the page size, not a total)",
+        "default": "20"
+      },
+      {
+        "flag": "--page",
+        "short": "",
+        "type": "int",
+        "description": "result page",
+        "default": "1"
+      }
+    ]
+  },
+  "me favorites": {
+    "path": "me favorites",
+    "usage": "xianyu me favorites [flags]",
+    "flags": [
+      {
+        "flag": "--limit",
+        "short": "",
+        "type": "int",
+        "description": "items per page (the page size, not a total)",
+        "default": "20"
+      },
+      {
+        "flag": "--page",
+        "short": "",
+        "type": "int",
+        "description": "result page",
+        "default": "1"
+      }
+    ]
+  },
+  "auth login": {
+    "path": "auth login",
+    "usage": "xianyu auth login [flags]",
+    "flags": [
+      {
+        "flag": "--cookies",
+        "short": "",
+        "type": "string",
+        "description": "path to a cookie export (Netscape, JSON, or a Cookie header)",
+        "default": ""
+      },
+      {
+        "flag": "--cookies-stdin",
+        "short": "",
+        "type": "",
+        "description": "read the cookie export from stdin",
+        "default": ""
+      },
+      {
+        "flag": "--domain",
+        "short": "",
+        "type": "string",
+        "description": "extra host to accept cookies from during import (the cookies keep their own domains; default www.goofish.com)",
+        "default": ""
+      },
+      {
+        "flag": "--no-service",
+        "short": "",
+        "type": "",
+        "description": "do not enable background renewal and do not ask",
+        "default": ""
+      },
+      {
+        "flag": "--service",
+        "short": "",
+        "type": "",
+        "description": "enable background renewal after the login without asking",
+        "default": ""
+      },
+      {
+        "flag": "--timeout",
+        "short": "",
+        "type": "duration",
+        "description": "how long to wait for the QR code to be scanned",
+        "default": "3m0s"
+      }
+    ]
+  },
+  "auth status": {
+    "path": "auth status",
+    "usage": "xianyu auth status [flags]",
+    "flags": [
+      {
+        "flag": "--check",
+        "short": "",
+        "type": "",
+        "description": "ask the session engine and goofish whether the session still works",
+        "default": ""
+      }
+    ]
+  },
+  "auth refresh": {
+    "path": "auth refresh",
+    "usage": "xianyu auth refresh [flags]",
+    "flags": []
+  },
+  "auth logout": {
+    "path": "auth logout",
+    "usage": "xianyu auth logout [flags]",
+    "flags": [
+      {
+        "flag": "--yes",
+        "short": "",
+        "type": "",
+        "description": "accepted for symmetry; logout never prompts",
+        "default": ""
+      }
+    ]
+  },
+  "auth service": {
+    "path": "auth service",
+    "usage": "xianyu auth service [command]",
+    "flags": []
+  },
+  "auth service enable": {
+    "path": "auth service enable",
+    "usage": "xianyu auth service enable [flags]",
+    "flags": []
+  },
+  "auth service disable": {
+    "path": "auth service disable",
+    "usage": "xianyu auth service disable [flags]",
+    "flags": []
+  },
+  "auth service status": {
+    "path": "auth service status",
+    "usage": "xianyu auth service status [flags]",
+    "flags": []
+  },
+  "auth service run": {
+    "path": "auth service run",
+    "usage": "xianyu auth service run [flags]",
+    "flags": []
+  },
+  "auth service stop": {
+    "path": "auth service stop",
+    "usage": "xianyu auth service stop [flags]",
+    "flags": []
+  },
+  "profile list": {
+    "path": "profile list",
+    "usage": "xianyu profile list [flags]",
+    "flags": []
+  },
+  "profile use": {
+    "path": "profile use",
+    "usage": "xianyu profile use NAME [flags]",
+    "flags": []
+  },
+  "profile remove": {
+    "path": "profile remove",
+    "usage": "xianyu profile remove NAME [flags]",
+    "flags": [
+      {
+        "flag": "--yes",
+        "short": "",
+        "type": "",
+        "description": "do not prompt",
+        "default": ""
+      }
+    ]
+  },
+  "config list": {
+    "path": "config list",
+    "usage": "xianyu config list [flags]",
+    "flags": []
+  },
+  "config get": {
+    "path": "config get",
+    "usage": "xianyu config get KEY [flags]",
+    "flags": []
+  },
+  "config set": {
+    "path": "config set",
+    "usage": "xianyu config set KEY VALUE [flags]",
+    "flags": []
+  },
+  "config path": {
+    "path": "config path",
+    "usage": "xianyu config path [flags]",
+    "flags": []
+  },
+  "doctor": {
+    "path": "doctor",
+    "usage": "xianyu doctor [flags]",
+    "flags": []
+  },
+  "cooldown": {
+    "path": "cooldown",
+    "usage": "xianyu cooldown [flags]",
+    "flags": []
+  },
+  "cooldown clear": {
+    "path": "cooldown clear",
+    "usage": "xianyu cooldown clear [flags]",
+    "flags": [
+      {
+        "flag": "--yes",
+        "short": "",
+        "type": "",
+        "description": "do not prompt",
+        "default": ""
+      }
+    ]
+  },
+  "mcp": {
+    "path": "mcp",
+    "usage": "xianyu mcp [flags]",
+    "flags": []
+  },
+  "mcp install": {
+    "path": "mcp install",
+    "usage": "xianyu mcp install claude-code|codex|cursor [flags]",
+    "flags": []
+  },
+  "agent": {
+    "path": "agent",
+    "usage": "xianyu agent ITEM [flags]",
+    "flags": [
+      {
+        "flag": "--agent",
+        "short": "",
+        "type": "strings",
+        "description": "agents to link (repeatable or comma separated; default all)",
+        "default": ""
+      },
+      {
+        "flag": "--reverse",
+        "short": "",
+        "type": "",
+        "description": "read an agent link back into its item",
+        "default": ""
+      }
+    ]
+  },
+  "completion": {
+    "path": "completion",
+    "usage": "xianyu completion [command]",
+    "flags": []
+  }
+}

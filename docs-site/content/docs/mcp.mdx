@@ -1,0 +1,56 @@
+---
+title: MCP
+description: Serve the read commands to an agent harness over stdio.
+---
+
+`xianyu mcp` runs a Model Context Protocol server on stdin and stdout, so an
+agent harness can read the marketplace with your own session.
+
+```bash
+xianyu mcp
+```
+
+Each tool runs the command line it is named after. The tool output is the JSON
+that command prints, so the two cannot drift.
+
+## Tools
+
+| tool | mirrors | notes |
+| --- | --- | --- |
+| `search` | `xianyu search` | returns `{items, page, total, ...}`. Takes the filter arguments and an optional `currency` |
+| `item_show` | `xianyu item` | the full listing, seller included. Takes an optional `agent` |
+| `user_show` | `xianyu user show` | a seller's public profile |
+| `user_items` | `xianyu user items` | a seller's live listings. Optional `currency` |
+| `me_show` | `xianyu me show` | the logged-in account |
+| `me_listings` | `xianyu me listings` | your own listings. Optional `currency` |
+| `me_favorites` | `xianyu me favorites` | your favorites. Optional `currency` |
+| `auth_status` | `xianyu auth status` | local unless `check` is set |
+| `agent_link` | `xianyu agent` | takes `item`, and optionally `agent` and `reverse`. Needs no session |
+
+Boolean arguments are sent as bare flags. An argument you leave out stays at its
+default, and `false` sends nothing rather than turning a filter on.
+
+Only reads are tools. Logging in changes a credential, and the write paths
+change the account or reach another person, so they stay with you at the
+terminal. A withheld tool says so when an agent asks for it, rather than
+returning nothing.
+
+## Install
+
+```bash
+xianyu mcp install claude-code   # ~/.claude.json
+xianyu mcp install codex         # ~/.codex/config.toml
+xianyu mcp install cursor        # ~/.cursor/mcp.json
+```
+
+<Flags command="mcp install" />
+
+The entry points at the running executable, so a binary outside `PATH` still
+works. Other entries in the file are left alone, comments included, and a second
+run reports `unchanged`. `--profile` picks the profile the server acts as.
+
+## The same limits apply
+
+An MCP tool call is one command: it passes the same gate, shares the same
+cooldown, and counts against the same 40-request budget. A cooldown refuses
+every tool call, so an agent cannot retry its way through a block.

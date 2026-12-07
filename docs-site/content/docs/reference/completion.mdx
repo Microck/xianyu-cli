@@ -1,0 +1,17 @@
+---
+title: completion
+description: Write a shell completion script
+---
+
+<Usage command="completion" />
+
+Writes a completion script to stdout.
+
+```bash
+xianyu completion zsh  > "${fpath[1]}/_xianyu"
+xianyu completion bash > /etc/bash_completion.d/xianyu
+xianyu completion fish > ~/.config/fish/completions/xianyu.fish
+xianyu completion powershell | Out-String | Invoke-Expression
+```
+
+<Flags command="completion" />

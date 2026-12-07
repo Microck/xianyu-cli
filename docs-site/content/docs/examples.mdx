@@ -1,0 +1,131 @@
+---
+title: Examples
+description: Search, filters, listing details and agent links in the terminal.
+---
+
+These clips use public listings and the read-only commands. Nothing is
+published, edited, messaged or favorited.
+
+## Search
+
+```bash
+# Under 3000 yuan, newest first
+xianyu search "iphone 15" --price-to 3000 --order newest --format pretty
+
+# Private sellers only, ten rows
+xianyu search 机械键盘 --price-from 200 --personal --limit 10
+
+# Two pages of a camera search, cheapest first
+xianyu search 相机 --pages 2 --order price_low_to_high
+
+# Free delivery, published in the last week, from one city
+xianyu search 显卡 --free-shipping --days 7 --region 浙江/杭州
+
+# Brand new, inspected listings, best credit first
+xianyu search 手机 --new --appraised --curated --order credit
+```
+
+![Pretty search results in the terminal](/demos/search.gif)
+
+## Filters and a converted price
+
+Region, condition, price ceiling, order and `--currency` in one search.
+
+```bash
+xianyu search 机械键盘 --region 广东 --new --price-to 300 --order newest --currency EUR --limit 4 --format pretty
+```
+
+![Filtering a search and converting the price](/demos/filters.gif)
+
+## One listing
+
+```bash
+xianyu item 1045171414271
+xianyu item https://www.goofish.com/item?id=1045171414271 --seller --format pretty
+xianyu item 1045171414271 --currency EUR --agent superbuy --format pretty
+```
+
+![Inspecting public listing details](/demos/item.gif)
+
+## Sellers and your own account
+
+```bash
+xianyu user show 2200123456789 --format pretty
+xianyu user items 2200123456789 --limit 5
+xianyu me show
+xianyu me listings --page 1 --limit 20
+xianyu me favorites --limit 10 --format jsonl
+```
+
+## Agent links
+
+```bash
+xianyu agent 1045171414271 --format pretty
+xianyu agent 1045171414271 --agent kakobuy,acbuy
+xianyu agent https://m.tb.cn/h.5abcDEF --agent superbuy
+xianyu agent --reverse "https://www.acbuy.com/product?url=https%3A%2F%2Fwww.goofish.com%2Fitem%3Fid%3D1045171414271"
+```
+
+![Turning a listing into agent links](/demos/agent.gif)
+
+## Scripts
+
+A price list as tab-separated text:
+
+```bash
+xianyu search 机械键盘 --personal --limit 30 \
+  | jq -r '.items[] | [.id, .price, .title] | @tsv'
+```
+
+Only listings that ship free and were uploaded today:
+
+```bash
+xianyu search 显卡 --free-shipping --days 3 \
+  | jq '.items[] | select(.free_shipping and (.uploaded | test("小时前")))'
+```
+
+A seller's id, taken from a listing, then their other listings:
+
+```bash
+seller=$(xianyu item 1045171414271 | jq -r .seller_id)
+xianyu user show "$seller" --format pretty
+xianyu user items "$seller" --limit 10
+```
+
+Converted prices as a compact table:
+
+```bash
+xianyu search iphone --limit 5 --currency EUR \
+  | jq -r '"\(.rate.currency) at \(.rate.rate) on \(.rate.date)",
+           (.items[] | "¥\(.price)\t\(.price_converted.amount)")'
+```
+
+A search that survives a block without hammering the site:
+
+```bash
+until out=$(xianyu search iphone --limit 5 2>/dev/null); do
+  code=$?
+  [ "$code" = 5 ] && { echo "blocked; see xianyu cooldown" >&2; exit 5; }
+  [ "$code" = 6 ] || exit "$code"
+  sleep 300
+done
+printf '%s' "$out" | jq -r '.items[].title'
+```
+
+## MCP
+
+```bash
+xianyu mcp install claude-code
+xianyu mcp install codex --profile work
+```
+
+Then ask the agent to search. The tool returns the same JSON the CLI prints.
+
+## Operations
+
+```bash
+xianyu doctor
+xianyu auth status --check
+xianyu cooldown
+xianyu config list
+```

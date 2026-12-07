@@ -1,0 +1,19 @@
+{
+  "title": "Command reference",
+  "description": "Every command and flag, checked against the binary",
+  "pages": [
+    "index",
+    "search",
+    "item",
+    "user",
+    "me",
+    "auth",
+    "profile",
+    "config",
+    "doctor",
+    "cooldown",
+    "mcp",
+    "agent",
+    "completion"
+  ]
+}

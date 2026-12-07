@@ -1,0 +1,26 @@
+---
+title: config
+description: Read and write config.toml
+---
+
+The five keys and their precedence are on [Configure](/docs/configure).
+
+## config path
+
+<Usage command="config path" />
+
+## config list
+
+<Usage command="config list" />
+
+## config get
+
+<Usage command="config get" />
+
+## config set
+
+<Usage command="config set" />
+
+Values are validated before anything is written. An interval under 350 ms, a
+proxy with credentials, a currency code that is not three letters, an agent
+without a Xianyu link, and an unknown key are refused with exit `2`.

@@ -1,0 +1,22 @@
+---
+title: doctor
+description: Check config, proxy, cooldown, gateway and session
+---
+
+<Usage command="doctor" />
+
+Five checks in order, one line each:
+
+| check | what it proves |
+| --- | --- |
+| config | `config.toml` loaded, and where it is |
+| proxy | the proxy setting parses, or none is set |
+| cooldown | no cooldown is running. Shows the request interval |
+| gateway | the mtop gateway answers one signed call |
+| session | the stored session works and names the account |
+
+<Flags command="doctor" />
+
+While a cooldown lasts, the gateway and session checks are skipped and `doctor`
+exits `5`, because sending them is what the cooldown forbids. Any other failed
+check exits `1`.
