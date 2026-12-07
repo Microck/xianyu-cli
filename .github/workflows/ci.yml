@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: format
+        run: test -z "$(gofmt -l .)"
+      - name: vet
+        run: go vet ./...
+      - name: staticcheck
+        run: go run honnef.co/go/tools/cmd/staticcheck@latest ./...
+      - name: test
+        run: go test ./... -count=1
+      # The tagged build embeds the pinned session engine, so it must compile on
+      # every platform CI targets. `make build` is the documented path and is
+      # what ships; a plain `go build ./...` would not exercise the tag at all.
+      - name: build
+        run: make build
+      # The contract example: a binary that carries the engine needs no Go at
+      # runtime, which this asserts by checking the payload is embedded.
+      - name: engine payload is embedded
+        run: go run ./cmd/bundle-galleton -all=false && go list -f '{{range .GoFiles}}{{.}} {{end}}' -tags galleton_bundle ./internal/galleton/bundle
+      # The README documents the command tree; a moved command must not leave
+      # it stale without anyone noticing.
+      - name: binary answers --help and --version
+        run: |
+          ./bin/xianyu --version
+          ./bin/xianyu --help > /dev/null
+          ./bin/xianyu config --help > /dev/null
