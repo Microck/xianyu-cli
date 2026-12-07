@@ -33,7 +33,9 @@ verb prints its help and exits 0; an unknown verb under a noun is exit 2 with a
   `me listings`, `me favorites`); a single-object command is one line. An empty
   list still prints its envelope once, so the page and total are not lost.
 - `pretty`: a per-command human rendering, then a short hint line where one
-  helps (next page, results reported). Colour only when stdout is a TTY.
+  helps (next page, results reported). Colour only when stdout is a TTY. Columns
+  are padded by display width, so a Chinese label and a Latin one share one
+  grid, and a truncated cell cuts at a display width.
 - `toon`: the JSON field names, compacted for model context.
 
 A command that produced a result prints it even when it then fails (the
@@ -57,25 +59,47 @@ cooldown refusal prints nothing, because there is no result).
 
 | command | flags |
 |---|---|
-| `search` | `--price-from`, `--price-to` (yuan), `--order relevance\|newest\|price_low_to_high\|price_high_to_low`, `--personal`, `--free-shipping`, `--days`, `--page` (from 1), `--pages` (1..5), `--limit` |
-| `item` | `--seller` (pretty only) |
+| `search` | `--price-from`, `--price-to` (yuan), `--order relevance\|newest\|price_low_to_high\|price_high_to_low\|price_drop\|credit`, one flag per checkbox filter (`--personal`, `--appraised`, `--free-shipping`, `--good-shop`, `--new`, `--curated`, `--resell`), `--days`, `--region PROVINCE[/CITY[/AREA]]`, `--page` (from 1), `--pages` (1..5), `--limit` |
+| `item` | `--seller` (pretty only), `--agent NAME[,NAME...]` (adds `agent_links`; default the config's `default_agent`; no request) |
 | `user items`, `me listings`, `me favorites` | `--page` (from 1), `--limit` (1..50, the page size: `--page 2 --limit 5` is rows 6-10) |
 | `auth login` | `--cookies FILE`, `--cookies-stdin`, `--timeout`, `--service`, `--no-service`, `--domain` |
 | `auth service` | `run`, `enable`, `disable`, `status`, `stop`; `enable`/`disable` print one JSON document |
 | `auth status` | `--check` |
 | `auth logout`, `profile remove`, `cooldown clear` | `--yes` |
-| `config set` | four keys (`default_profile`, `request_interval`, `proxy`, `currency`); validated before writing: interval floor 350ms, proxy without credentials, a three-letter currency code, known keys only. Values are strings, so a profile named `true` stays a name |
+| `config set` | five keys (`default_profile`, `request_interval`, `proxy`, `currency`, `default_agent`); validated before writing: interval floor 350ms, proxy without credentials, a three-letter currency code, an agent that has a Xianyu link, known keys only. Values are strings, so a profile named `true` stays a name |
+| `agent` | `--agent NAME[,NAME...]` (repeatable; default every agent, else `default_agent`), `--reverse`. No session, no mtop call; a short link costs one plain HTTP follow with no cookie |
 
 ## Listing fields
 
 Search rows and list rows share the `Item` shape. The fields a search row can
 fill come from its `fishTags` badges, named by `labelId` and never by their
 badge row: `condition`, `brand`, `model`, `storage`, `uploaded` and
-`dropped_at`, `price_drop`, `wants`. Everything else stays in `labels` as
-`credit` (919), `seller_badge` (750: `回复超快`, `百分百好评`), `old_price`
+`dropped_at`, `price_drop`, `wants`. The image badges carry facts too:
+`free_shipping` (13), `appraised` (472, 验货宝) and `curated` (728, 严选), and
+`has_video` is the video flag the row sends. Everything else stays in `labels`
+as `credit` (919), `seller_badge` (750: `回复超快`, `百分百好评`), `old_price`
 or `tag` for an id the CLI does not know. `seller_id` is the numeric `userId`
 and is empty on search, which only sends an encrypted
-handle in `seller_ref`. `item` fills the rest from `itemDO` and `sellerDO`.
+handle in `seller_ref`. `item` fills the rest from `itemDO` and `sellerDO`,
+including `shipping_fee` (where `0` is 包邮), `free_shipping`, `quantity`,
+`video` and `appraised`.
+
+## Search payload
+
+The site's own search page builds the request, and the CLI sends the same
+fields, so a filter it offers is a filter the CLI has:
+
+| what | payload |
+|---|---|
+| checkbox filters | `propValueStr.searchFilter` `quickFilter:` fragments, comma-joined in the panel's order: `filterPersonal`, `filterAppraise`, `filterFreePostage`, `filterHighLevelYxpSeller`, `filterNew`, `inspectedPhone`, `filterOneKeyResell` |
+| price | `priceRange:LOW,HIGH` in the same string, first, `undefined` for an open end |
+| publish age | `publishDays:N` in the same string |
+| sort | `sortField`/`sortValue`: `create/desc`, `price/asc`, `price/desc`, `reduce/desc`, `credit/credit_desc` |
+| place | `extraFilterValue`, a JSON string: `{"divisionList":[{"province","city","area"}],"excludeMultiPlacesSellers":"0","extraDivision":""}` |
+| anything above | `fromFilter: true` whenever one applies |
+
+`--region` takes the Chinese place names the picker displays; a province alone
+matches the whole province, and city and area narrow it.
 
 ## Prices in another currency
 
@@ -99,12 +123,19 @@ the yuan ones. The yuan fields never change.
 ## MCP tools
 
 `search`, `item_show`, `user_show`, `user_items`, `me_show`, `me_listings`,
-`me_favorites`, `auth_status`. Each is the matching command line, so the tool
-output is the command's JSON. Write and interactive commands are withheld and
-explain why when asked for.
+`me_favorites`, `auth_status`, `agent_link`. Each is the matching command line, so
+the tool output is the command's JSON. Write and interactive commands are
+withheld and explain why when asked for.
+
+`agent_link` takes `item`, and optionally `agent` and `reverse`, passed through
+as `--agent` and `--reverse`. It needs no session. `item_show` takes the same
+optional `agent`, which fills its `agent_links`.
 
 `search`, `item_show`, `user_items`, `me_listings` and `me_favorites` take an
-optional `currency` argument, passed through as `--currency`.
+optional `currency` argument, passed through as `--currency`. `search` also
+takes the whole filter set as arguments: `personal`, `appraised`,
+`free_shipping`, `good_shop`, `new`, `curated`, `resell`, `days` and `region`.
+A boolean argument is sent as the bare flag.
 
 ## Endpoints
 
@@ -123,6 +154,7 @@ underscore. `XIANYU_BASE_URL` moves the gateway for tests only.
 | `me favorites` | `mtop.taobao.idle.web.favor.item.list` | the account's favorites, paged |
 | `auth login` | `passport.goofish.com` | qr generate, poll and exchange over plain HTTP; no mtop until the cookies are exchanged |
 | the rate host | `https://api.frankfurter.dev` | plain HTTP, no session, no cookie, no key |
+| `agent` with a share link | the link itself (`m.tb.cn`, `e.tb.cn`, `tb.cn`, `qr.taobao.com`, `s.click.taobao.com`) | one plain GET that follows redirects, no session, no cookie, never through the gate |
 
 The sign covers the exact JSON bytes sent in `data`; nothing re-encodes them
 between signing and the wire. The Cookie header comes back from the session
@@ -130,10 +162,16 @@ engine after each call, so a rotated token is picked up in the same command.
 
 ## Hosts outside goofish
 
-One: the rate host. `api.frankfurter.dev` is fetched over plain HTTP with its
-own client. It is never sent a goofish cookie, never goes through the session
-engine, is never paced by the goofish gate and never counts against the request
-budget. CNY asks for no call at all.
+Two, both over plain HTTP with their own client and neither ever sent a goofish
+cookie or put through the session engine or the gate.
+
+- The rate host, `api.frankfurter.dev`. CNY asks for no call at all.
+- A share link's own shortener, and only when `xianyu agent` is given one. The
+  follow reads redirects to learn the item id; the body is drained at 4 KiB and
+  discarded.
+
+Both are outside the goofish request budget, because neither reaches goofish
+through this CLI's session.
 
 ## Limits the CLI enforces
 

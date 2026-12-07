@@ -6,7 +6,13 @@ listings with your own account, against Goofish's unofficial mtop gateway.
 Docs: `README.md` is the front door, `docs/README.md` indexes the guides, and
 `docs/cli-spec.md` is the interface contract (flags, exit codes, endpoints).
 When a command or flag changes, update `docs/cli-spec.md` and
-`docs/commands.md` in the same change.
+`docs/commands.md` in the same change. `docs-site/` is the published site at
+xianyu.micr.dev: `content/docs/*.mdx` carries the same prose, and
+`scripts/gen-reference.mjs` generates its flag tables from the binary, so a
+stale table there is a build failure rather than a doc bug. `images/demos/*.gif`
+is the single copy of the README clips; the site's `public/demos/` and the logo
+files it serves are copied from the repo at build time by
+`docs-site/scripts/sync-assets.mjs`, so never edit those copies by hand.
 
 ## Language
 
@@ -87,9 +93,10 @@ _Avoid_: daemon (fine in code), vault, cookie store
   RPC that can renew.
 - No retry on a Block. One retry on a token error. No retry on an expired
   session.
-- One host outside Goofish: the exchange rates. `api.frankfurter.dev` is fetched
-  over plain HTTP with no session, no cookie and no key, and it never goes
-  through the session engine. It is never sent a Goofish cookie, never paced by
-  the Goofish gate, and never counted against the request budget. CNY means no
-  call at all, and its failure is an error or a dated fallback, never a
-  silently unconverted price.
+- Two hosts outside Goofish, neither ever sent a Goofish cookie, put through the
+  session engine or the gate, and neither counted against the request budget.
+  `api.frankfurter.dev` is fetched over plain HTTP with no session, no cookie and
+  no key. CNY means no call at all, and its failure is an error or a dated
+  fallback, never a silently unconverted price. A share link's shortener is
+  followed once, and only when `xianyu agent` is given one, to read the item id
+  out of the redirect.

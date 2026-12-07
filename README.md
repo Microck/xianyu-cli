@@ -1,17 +1,24 @@
 <p align="center">
-  <img src=".github/assets/xianyu-cli-logo.png" width="720" alt="xianyu cli logo">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/xianyu-cli-logo-dark.svg">
+    <img src=".github/assets/xianyu-cli-logo-light.svg" width="720" alt="xianyu cli logo">
+  </picture>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Microck/xianyu-cli/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Microck/xianyu-cli/ci.yml?branch=main&style=flat-square&label=ci&color=000000" alt="ci badge"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-mit-000000?style=flat-square" alt="license badge"></a>
+  <a href="https://github.com/Microck/xianyu-cli/releases"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/release/Microck/xianyu-cli.svg?variant=secondary&amp;size=xs&amp;logo=false&amp;mode=dark"><img src="https://shieldcn.dev/github/release/Microck/xianyu-cli.svg?variant=secondary&amp;size=xs&amp;logo=false&amp;mode=light" alt="release"></picture></a>
+  <a href="https://www.npmjs.com/package/@microck/xianyu-cli"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/npm/dt/%40microck%2Fxianyu-cli.svg?variant=secondary&amp;size=xs&amp;logo=false&amp;mode=dark"><img src="https://shieldcn.dev/npm/dt/%40microck%2Fxianyu-cli.svg?variant=secondary&amp;size=xs&amp;logo=false&amp;mode=light" alt="npm total downloads"></picture></a>
+  <a href="https://github.com/Microck/xianyu-cli/actions/workflows/ci.yml"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/ci/Microck/xianyu-cli.svg?workflow=ci.yml&amp;branch=main&amp;variant=secondary&amp;size=xs&amp;logo=false&amp;mode=dark"><img src="https://shieldcn.dev/github/ci/Microck/xianyu-cli.svg?workflow=ci.yml&amp;branch=main&amp;variant=secondary&amp;size=xs&amp;logo=false&amp;mode=light" alt="ci status"></picture></a>
+  <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/license/Microck/xianyu-cli.svg?variant=secondary&amp;size=xs&amp;logo=false&amp;mode=dark"><img src="https://shieldcn.dev/github/license/Microck/xianyu-cli.svg?variant=secondary&amp;size=xs&amp;logo=false&amp;mode=light" alt="license"></picture></a>
 </p>
 
 ---
 
 `xianyu` is a terminal cli for xianyu (闲鱼, goofish) that lets you search the catalog with the filters the app has, open a listing down to its spec lines and its seller, and read your own profile, listings and favorites, all from your own account. it compiles to one self-contained Go binary with the session engine embedded, so the machine that runs it needs no Go toolchain. output is json by default, so everything pipes into `jq`. `--format pretty` is for humans.
 
-[documentation](docs/README.md) | [command reference](docs/commands.md) | [github](https://github.com/Microck/xianyu-cli)
+[documentation](https://xianyu.micr.dev/docs) | [command demos](https://xianyu.micr.dev/docs/examples) | [npm](https://www.npmjs.com/package/@microck/xianyu-cli) | [github](https://github.com/Microck/xianyu-cli)
+
+![search demo](images/demos/search.gif)
 
 ## why
 
@@ -19,7 +26,61 @@ if you already use xianyu and want it in the terminal, this cli gives you a prac
 
 ## install
 
-the documented install path is a build from source, because the release build embeds the pinned session engine:
+### linux or macos
+
+install the binary with curl:
+
+```bash
+curl -fsSL https://xianyu.micr.dev/install.sh | sh
+xianyu --version
+```
+
+the installer places `xianyu` in `~/.local/bin` (override with `XIANYU_INSTALL_DIR`).
+
+### windows
+
+install via scoop:
+
+```powershell
+scoop bucket add microck https://github.com/Microck/scoop-bucket
+scoop install microck/xianyu
+xianyu --version
+```
+
+### using a package manager
+
+```bash
+# homebrew
+brew install Microck/tap/xianyu
+
+# npm
+npm i -g @microck/xianyu-cli
+
+# arch linux (aur)
+yay -S xianyu-cli-bin
+```
+
+the homebrew tap ships a cask, and the cask clears the quarantine flag after install because the binary is not notarized by apple. the npm package is `@microck/xianyu-cli`; the command it installs is `xianyu`. its postinstall step downloads the release archive for your platform and checks the checksum before it writes anything.
+
+### go install
+
+```bash
+go install github.com/Microck/xianyu-cli/cmd/xianyu@latest
+xianyu --version
+```
+
+a plain `go install` cannot run the bundle generator, so that binary carries no engine bytes and builds the engine with its own Go toolchain on first login. it needs Go and module download access on the machine that logs in, once.
+
+### release archives
+
+every release carries `xianyu_<version>_<os>_<arch>.tar.gz` (`.zip` on windows) for linux, macos and windows on amd64 and arm64, next to `checksums.txt` with a github provenance attestation:
+
+```sh
+gh release download --repo Microck/xianyu-cli --pattern checksums.txt
+gh attestation verify checksums.txt --repo Microck/xianyu-cli
+```
+
+### build from source
 
 ```bash
 git clone https://github.com/Microck/xianyu-cli && cd xianyu-cli
@@ -31,8 +92,6 @@ make install   # the same binary into $GOBIN
 ```
 
 building needs Go 1.25 or newer (`go.mod`), and `make build` downloads the pinned engine module once to compile it.
-
-`go install github.com/Microck/xianyu-cli/cmd/xianyu@latest` also works, but a plain `go install` cannot run the bundle generator: that binary carries no engine bytes and builds the engine with its own Go toolchain on first login. it needs Go and module download access on the machine that logs in, once.
 
 check that the install works:
 
@@ -51,6 +110,13 @@ xianyu search "iphone 15" --price-to 3000 --order newest --format pretty
 xianyu item https://www.goofish.com/item?id=1082899415753 --format pretty
 xianyu user items SELLER_ID --limit 5 --format pretty
 xianyu me favorites --format pretty
+```
+
+the filters are the app's own: `--region`, `--new`, `--free-shipping`, `--days`, `--order` and the rest, and `--currency` converts every price it prints. an `item` run also reports the delivery fee, the quantity, the inspection badge and the video.
+
+```bash
+xianyu search 机械键盘 --region 广东 --new --free-shipping --days 7 --order credit --format pretty
+xianyu item 1082899415753 | jq '{shipping_fee, quantity, appraised, video: .video.play_url}'
 ```
 
 piped, the same search is one json document:
@@ -104,8 +170,8 @@ details, including how the engine renews and where the files live: [docs/authent
 
 | command | what it does |
 |---|---|
-| `search [text...]` | keyword search with the filters the app has: `--price-from`/`--price-to` (yuan), `--order relevance\|newest\|price_low_to_high\|price_high_to_low`, `--personal`, `--free-shipping`, `--days`, `--page`, `--pages` (max 5), `--limit` |
-| `item ID` | one listing's detail: price of record, original price, structured spec lines, description, photos, location and seller; the id is a bare number or a `www.goofish.com/item?id=...` url; `--seller` adds the seller block to pretty output |
+| `search [text...]` | keyword search with the filters the app has: `--price-from`/`--price-to` (yuan), `--order relevance\|newest\|price_low_to_high\|price_high_to_low\|price_drop\|credit`, the site's checkbox filters (`--personal`, `--appraised`, `--free-shipping`, `--new`, `--curated`, `--good-shop`, `--resell`), `--days`, `--region PROVINCE[/CITY[/AREA]]`, `--page`, `--pages` (max 5), `--limit` |
+| `item ID` | one listing's detail: price of record, original price, structured spec lines, description, photos, location, delivery fee and quantity, the listing's video, the inspection badge and the seller; the id is a bare number or a `www.goofish.com/item?id=...` url; `--seller` adds the seller block to pretty output; `--agent superbuy,acbuy` adds buy links |
 | `user show ID` | a seller's public profile |
 | `user items ID` | a seller's live listings; `--page` (from 1), `--limit` (the page size, 1..50) |
 | `me show` | your profile |
@@ -114,10 +180,11 @@ details, including how the engine renews and where the files live: [docs/authent
 | `auth login / status / refresh / logout` | import a session by qr code or cookies, inspect it, renew the token, or forget it |
 | `auth service run / enable / disable / status / stop` | optional unattended renewal of the stored session |
 | `profile list / use / remove` | several accounts side by side |
-| `config path / list / get / set` | `config.toml`: `default_profile`, `request_interval`, `proxy`, `currency` |
+| `config path / list / get / set` | `config.toml`: `default_profile`, `request_interval`, `proxy`, `currency`, `default_agent` |
 | `doctor` | config, proxy, cooldown, gateway and session |
 | `cooldown` / `cooldown clear` | show or lift the shared pause after a block |
 | `mcp` / `mcp install` | serve the read commands to an agent harness over MCP |
+| `agent ITEM` | shopping-agent links from a listing id or url, or `--reverse` to read one back; needs no session |
 | `completion bash\|zsh\|fish\|powershell` | shell completion |
 
 global flags: `--profile`, `--format json|jsonl|pretty|toon`, `--no-color`, `--error-format text|json`, `--no-input`, `--debug`, `--currency CODE`.
@@ -164,11 +231,11 @@ prices in EUR at 1 CNY = 0.13879 EUR (2026-12-04)
 
 in json the converted amount is `price_converted: {amount, currency}` (and `original_price_converted` for an original price) on each row, plus one `rate: {currency, rate, date, source}` block for the response. `source` is `fresh`, `cache` or `stale_cache`.
 
-rates are the european central bank's reference rates, served keyless by [frankfurter](https://api.frankfurter.dev) over plain HTTP. that is the only host the cli contacts that is not goofish, and it never goes through the session engine. one table is cached under the state dir for 12 hours, so a day's commands cost one request. if the fetch fails and a cached table exists, the cli uses it and says so on stderr; with no cache at all the command fails rather than show a yuan price as if it were euros. amounts are rounded to the currency's own precision: two decimals, or a whole number for JPY, KRW, ISK, VND and CLP.
+rates are the european central bank's reference rates, served keyless by [frankfurter](https://api.frankfurter.dev) over plain HTTP. it never goes through the session engine. the only other host the cli contacts is a share link's own shortener, and only when `xianyu agent` is given one. one table is cached under the state dir for 12 hours, so a day's commands cost one request. if the fetch fails and a cached table exists, the cli uses it and says so on stderr; with no cache at all the command fails rather than show a yuan price as if it were euros. amounts are rounded to the currency's own precision: two decimals, or a whole number for JPY, KRW, ISK, VND and CLP.
 
 more: [docs/currency.md](docs/currency.md).
 
-## agents
+## mcp
 
 `xianyu mcp` serves read-only tools over MCP on stdin/stdout. each tool is the matching command line, so the tool output is the json the command prints and cannot drift from it.
 
@@ -178,7 +245,49 @@ xianyu mcp install codex         # ~/.codex/config.toml
 xianyu mcp install cursor        # ~/.cursor/mcp.json
 ```
 
-tools: `search`, `item_show`, `user_show`, `user_items`, `me_show`, `me_listings`, `me_favorites`, `auth_status`. the five price tools take an optional `currency`. logging in and changing the account reach a person or a credential, so they are withheld and say so when an agent asks for one.
+tools: `search`, `item_show`, `user_show`, `user_items`, `me_show`, `me_listings`, `me_favorites`, `auth_status`, `agent_link`. the five price tools take an optional `currency`, and `item_show` takes an optional `agent` for its buy links. logging in and changing the account reach a person or a credential, so they are withheld and say so when an agent asks for one.
+
+## agent links
+
+`xianyu agent` turns a listing into shopping-agent links, so an agent can buy the item for you, and reads an agent link back into the listing.
+
+```bash
+xianyu agent 1045171414271 --agent superbuy --format pretty
+xianyu agent --reverse "https://www.acbuy.com/product?url=https%3A%2F%2Fwww.goofish.com%2Fitem%3Fid%3D1045171414271"
+xianyu config set default_agent kakobuy
+```
+
+it needs no login: the conversion is an id and a template. with no `--agent` it prints every agent, and an unverified row opens its note with `unverified:`. links carry no referral or affiliate code. an `m.tb.cn` share link is followed once, with no cookie, to learn the id it names.
+
+the agent table is in [docs/agents.md](docs/agents.md).
+
+## what it looks like
+
+these recordings use public listings and the read-only commands. nothing is published, edited, messaged or favorited. the [command demo gallery](https://xianyu.micr.dev/docs/examples) has the same four clips next to the commands that produced them.
+
+### search the catalog
+
+`--format pretty` prints a table; the default json pipes straight into `jq`.
+
+![search demo](images/demos/search.gif)
+
+### filter a search
+
+region, condition, price ceiling, sort order and a currency conversion in one command.
+
+![filters demo](images/demos/filters.gif)
+
+### inspect a listing
+
+the price of record, the spec lines, the seller, and buy links for the shopping agents.
+
+![item demo](images/demos/item.gif)
+
+### hand a listing to a shopping agent
+
+turn a goofish id or url into agent links, then read one back into the listing.
+
+![agent demo](images/demos/agent.gif)
 
 ## staying unblocked
 
@@ -196,6 +305,14 @@ keep the cli on the network you browse xianyu from, one account per ip. details:
 ## out of scope
 
 password and sms login, captcha solving, publishing or editing listings, chat, and a watch engine. each is either a credential-handling problem, a captcha problem, or a write path whose failure mode is worse than its absence. the cli is a reader with a login.
+
+## documentation
+
+full docs live at [xianyu.micr.dev/docs](https://xianyu.micr.dev/docs): install, the qr login walkthrough, the command reference generated from the binary, exit codes, currency and staying unblocked. the site source is in `docs-site`.
+
+- [docs/cli-spec.md](docs/cli-spec.md): the interface contract and every endpoint the cli uses
+- [docs/agents.md](docs/agents.md): the shopping-agent table
+- [agents.md](AGENTS.md): vocabulary
 
 ## license
 

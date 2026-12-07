@@ -1,7 +1,7 @@
-# currency
+# Currency
 
 goofish prices in yuan and nothing else. `--currency` adds a converted amount
-next to every yuan price. it never replaces a yuan field, because the yuan
+next to every yuan price. It never replaces a yuan field, because the yuan
 number is the price of record and the rate is a second opinion about it.
 
 ```bash
@@ -20,9 +20,9 @@ ID             PRICE            PLACE  SPEC                      TITLE
 prices in EUR at 1 CNY = 0.13879 EUR (2026-12-04)
 ```
 
-## json shape
+## JSON shape
 
-each row keeps its yuan fields and gains the converted ones:
+Each row keeps its yuan fields and gains the converted ones:
 
 ```json
 {
@@ -33,8 +33,8 @@ each row keeps its yuan fields and gains the converted ones:
 }
 ```
 
-an original price, when the listing has one, gains
-`original_price_converted` in the same shape. the response carries one `rate`
+An original price, when the listing has one, gains
+`original_price_converted` in the same shape. The response carries one `rate`
 block, never one per row, because the whole page shares one rate and one date:
 
 ```json
@@ -49,18 +49,18 @@ block, never one per row, because the whole page shares one rate and one date:
 | `cache` | a stored table still inside its 12 hour life |
 | `stale_cache` | a stored table past its life, used because the fetch failed; the cli also says so on stderr |
 
-## where the rate comes from
+## Where the rate comes from
 
-the european central bank's daily reference rates, served keyless by
+The european central bank's daily reference rates, served keyless by
 [frankfurter](https://api.frankfurter.dev) over plain HTTP at
 `https://api.frankfurter.dev/v1/latest?base=CNY`.
 
-that is the only host the cli contacts that is not goofish. it takes a separate
+That is the only host the CLI contacts that is not goofish. It takes a separate
 `net/http` client: it never goes through the session engine, is never sent a
 goofish cookie, is never paced by the goofish gate, and does not count against
 the per-command request budget.
 
-## caching and failure
+## Caching and failure
 
 | situation | what happens |
 |---|---|
@@ -72,27 +72,27 @@ the per-command request budget.
 | the code is not three letters | exit `2` before any request |
 | the code is well formed but the ecb does not publish it | exit `6`, with the list of codes the table does cover |
 
-12 hours is deliberate: the ecb publishes once per working day, so a day's
+12 hours is deliberate: the ECB publishes once per working day, so a day's
 commands cost one request.
 
-one cache file per state directory serves every profile, which is correct: the
+One cache file per state directory serves every profile, which is correct: the
 rate is a public fact, not an account's.
 
-## rounding
+## Rounding
 
-amounts are rounded once, to the currency's own precision: two decimals, or a
-whole number for `JPY`, `KRW`, `ISK`, `VND` and `CLP`. the conversion runs in
+Amounts are rounded once, to the currency's own precision: two decimals, or a
+whole number for `JPY`, `KRW`, `ISK`, `VND` and `CLP`. The conversion runs in
 integer cents, so no float drift creeps in across a page of rows.
 
-## which commands honour it
+## Which commands honour it
 
-every command that prints a price: `search`, `item`, `user items`,
-`me listings` and `me favorites`. the mcp tools for those five take an optional
+Every command that prints a price: `search`, `item`, `user items`,
+`me listings` and `me favorites`. The MCP tools for those five take an optional
 `currency` argument, passed through as `--currency`.
 
-## currencies
+## Currencies
 
-`xianyu --currency` (and `config set currency`) accepts any code the ecb
-publishes. a code that is not three letters is exit `2` before any request; a
+`xianyu --currency` (and `config set currency`) accepts any code the ECB
+publishes. A code that is not three letters is exit `2` before any request; a
 well-formed code the table does not carry is exit `6`, with the list the table
 does cover.

@@ -1,23 +1,23 @@
-# output
+# Output
 
-commands print json by default. errors go to stderr, so a script can read
+Commands print JSON by default. Errors go to stderr, so a script can read
 stdout and check `$?` independently.
 
-## formats
+## Formats
 
 | `--format` | what it prints |
 |---|---|
 | `json` | one document, two-space indent, html not escaped |
 | `jsonl` | one item per line for every list command; a single-object command is one line. an empty list still prints its envelope once, so the page and total are not lost |
-| `pretty` | a per-command table, then a short hint line where one helps (next page, the rate used) |
+| `pretty` | a per-command table, then a short hint line where one helps (next page, the rate used). columns are padded by display width, so Chinese and Latin share one grid, and a truncated cell cuts at a display width |
 | `toon` | the same field names, compacted for model context |
 
-colour follows `NO_COLOR`, `TERM=dumb` and a piped stdout, and `--no-color`
+Colour follows `NO_COLOR`, `TERM=dumb` and a piped stdout, and `--no-color`
 switches it off explicitly.
 
-## a listing
+## A listing
 
-search rows and list rows share the `Item` shape. a search row carries what the
+Search rows and list rows share the `Item` shape. A search row carries what the
 search page shows, not the detail page's full spec, so several fields stay empty
 there.
 
@@ -29,6 +29,13 @@ there.
 | `uploaded` | only the publish-age badge (`"3小时前发布"`, `labelId 752`); a spec badge never fills it |
 | `dropped_at`, `price_drop` | the price-cut badges (`"25分钟前降价"`, `"累计降价15%"`) |
 | `wants` | the `"26人想要"` badge |
+| `free_shipping` | the `包邮` icon badge (`freeShippingIcon`, `labelId 13`) on search, `transportFee` 0 or the `包邮` common tag on `item` |
+| `appraised` | the 验货宝 icon badge (`labelId 472`) on search, `itemDO.appraiseInfo.serviceDetailTitle` on `item` |
+| `curated` | the 严选 icon badge (`labelId 728`); search only |
+| `has_video` | the video flag: `showVideoIcon`/`detailParams.isVideo` on search, `videoPlayInfo` on `item` |
+| `shipping_fee` | `item` only: `itemDO.transportFee` in yuan, where `0` means 包邮; absent when the answer has no fee field, which is not the same fact |
+| `quantity` | `item` only: `itemDO.quantity` |
+| `video` | `item` only: `{play_url, cover, width, height}` from `itemDO.videoPlayInfo`; search only says whether one exists |
 | `labels` | every badge with no field of its own: `credit` (`"卖家信用极好"`), `seller_badge` (`"回复超快"`, `"百分百好评"`), `old_price`, and `tag` for one the cli cannot identify (`"有线"`) |
 | `seller_id` | the numeric `userId` on `item` and the listing pages; empty on search |
 | `seller_ref` | search only: the opaque handle search sends instead of an id. not a `userId`, and no command accepts it |
@@ -37,33 +44,49 @@ there.
 | `location` | `item` only: the seller's publish city |
 | `original_price` | the price before a cut; `item` reads `originalPrice` (and the older `oriPrice`), search reads the row's original price or its old-price badge |
 
-a badge is named by its `labelId`, not by the row it prints on. row `r2` holds
-condition, brand and connection type as well as the publish age, so reading the
-row was what once put `有线` under `uploaded`. a badge with an unknown id keeps
-its text as a neutral `tag` label instead of being guessed into a field.
+A badge is named by its `labelId`, not by the row it prints on. One badge row
+holds the condition, brand and connection type as well as the publish age, so a
+field reads its own badge and nothing else. A badge with an unknown id keeps its
+text as a neutral `tag` label instead of being guessed into a field.
 
-search answers carry only an opaque seller handle, never the numeric `userId`,
+Search answers carry only an opaque seller handle, never the numeric `userId`,
 so a search row leaves `seller_id` empty and puts the handle in `seller_ref`.
 `user show` and `user items` need the numeric id, which the `item` call returns.
 
-## a seller
+## A seller
 
 `user show` and the seller block of `item` share the `Seller` shape: `id`,
 `nick`, `city`, `items` (listing count), `reply_ratio` and `good_rate` as
 percentages, `zhima` (verified identity), `tags` (credit tags), `level`, and
-`url`. the paged listing commands add `listings`, `page` and `next_page` to the
+`url`. The paged listing commands add `listings`, `page` and `next_page` to the
 same object.
 
-## the rate block
+## Agent links
 
-a response whose prices were converted carries one `rate` at the top level,
+`item --agent NAME[,NAME...]`, and the config's `default_agent`, add an
+`agent_links` array next to the listing:
+
+```json
+"agent_links": [
+  {"agent": "superbuy", "name": "Superbuy", "url": "https://...", "note": "..."},
+  {"agent": "acbuy", "name": "ACBuy", "url": "https://..."}
+]
+```
+
+`note` is present only on an unverified row, and it opens `unverified:`. `toon`
+carries the same fields. In `pretty` each link is a row of the item table, keyed
+`agent NAME`, and its note sits on the next line in the same value column.
+
+## The rate block
+
+A response whose prices were converted carries one `rate` at the top level,
 shared by every row: `{currency, rate, date, source}`. `rate` is how many units
-of `currency` one yuan buys, `date` is the ecb reference day, and `source` is
-`fresh`, `cache` or `stale_cache`. see [currency.md](currency.md).
+of `currency` one yuan buys, `date` is the ECB reference day, and `source` is
+`fresh`, `cache` or `stale_cache`. See [currency.md](currency.md).
 
-## errors
+## Errors
 
-errors are readable text by default. for scripts, ask for the envelope:
+Errors are readable text by default. For scripts, ask for the envelope:
 
 ```bash
 xianyu --error-format json item 42
@@ -81,11 +104,11 @@ xianyu --error-format json item 42
 }
 ```
 
-`category` is stable and worth branching on; the prose in `message` is not. for
-an api change the envelope also carries a prefilled `issue_url`, so filing a
-report is one click and needs no argument values, which the cli never includes.
+`category` is stable and worth branching on; the prose in `message` is not. For
+an API change the envelope also carries a prefilled `issue_url`, so filing a
+report is one click and needs no argument values, which the CLI never includes.
 
-## exit codes
+## Exit codes
 
 | code | meaning |
 |---|---|
@@ -99,7 +122,7 @@ report is one click and needs no argument values, which the cli never includes.
 | `7` | api changed: a known endpoint, an unexpected shape |
 | `130` | interrupted |
 
-branch on `0`, retry `6`, and stop on the rest. never retry a `5`: the cli has
+Branch on `0`, retry `6`, and stop on the rest. Never retry a `5`: the CLI has
 already paused every request to goofish for hours, and a retry fails at once.
 
 ```bash
