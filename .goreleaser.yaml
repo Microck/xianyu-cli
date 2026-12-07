@@ -1,0 +1,106 @@
+version: 2
+
+project_name: xianyu
+
+before:
+  hooks:
+    - go mod tidy
+    # Every release binary must carry the pinned session engine, so this hook is
+    # not optional: without the payload a "self-contained" binary would need a
+    # Go toolchain on first login. Failing here is better than shipping that.
+    - go run ./cmd/bundle-galleton -all
+
+builds:
+  - id: xianyu
+    # cmd/xianyu rather than the module root so `go install .../cmd/xianyu`
+    # names the binary xianyu, not xianyu-cli.
+    main: ./cmd/xianyu
+    binary: xianyu
+    tags: [galleton_bundle]
+    env:
+      - CGO_ENABLED=0
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    ldflags:
+      - -s -w -X main.version={{.Version}}
+
+archives:
+  - id: default
+    formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files:
+      - LICENSE
+      - README.md
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  use: github
+  filters:
+    exclude:
+      - "^chore"
+      - "^ci"
+      - "^docs"
+
+release:
+  github:
+    owner: Microck
+    name: xianyu-cli
+  draft: false
+  prerelease: auto
+
+homebrew_casks:
+  - name: xianyu
+    repository:
+      owner: Microck
+      name: homebrew-tap
+      # The Actions GITHUB_TOKEN cannot write to another repo.
+      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+    homepage: https://github.com/Microck/xianyu-cli
+    description: Terminal CLI for Xianyu (Goofish)
+    license: MIT
+    # The binary is not notarized, so Gatekeeper would kill it on first run
+    # unless the quarantine flag Homebrew sets on the download is removed.
+    hooks:
+      post:
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/xianyu"]
+          end
+
+scoops:
+  - name: xianyu
+    repository:
+      owner: Microck
+      name: scoop-bucket
+      token: "{{ .Env.SCOOP_BUCKET_GITHUB_TOKEN }}"
+    homepage: https://github.com/Microck/xianyu-cli
+    description: Terminal CLI for Xianyu (Goofish)
+    license: MIT
+
+aurs:
+  - name: xianyu-cli-bin
+    homepage: https://github.com/Microck/xianyu-cli
+    description: Terminal CLI for Xianyu (Goofish)
+    license: MIT
+    maintainers:
+      - Microck <microck at users dot noreply dot github dot com>
+    private_key: "{{ .Env.AUR_SSH_PRIVATE_KEY }}"
+    git_url: ssh://aur@aur.archlinux.org/xianyu-cli-bin.git
+    skip_upload: auto
+    provides:
+      - xianyu-cli
+    conflicts:
+      - xianyu-cli
+    depends:
+      - ca-certificates
+    package: |-
+      install -Dm755 "./xianyu" "${pkgdir}/usr/bin/xianyu"
+      install -Dm644 "./LICENSE" "${pkgdir}/usr/share/licenses/xianyu-cli-bin/LICENSE"
+    commit_author:
+      name: Microck
+      email: microck@users.noreply.github.com

@@ -1,4 +1,4 @@
-.PHONY: build test check fmt vet lint bundle install
+.PHONY: build test check fmt vet lint bundle install release-check release-snapshot
 
 # build and install embed the pinned Galleton session engine, so the binary needs
 # no Go toolchain on the machine that runs it. A plain `go install` instead
@@ -32,3 +32,14 @@ check: vet lint test
 
 install: bundle
 	go install -tags galleton_bundle -ldflags "-X main.version=$$(git describe --tags --always --dirty)" ./cmd/xianyu
+
+# release-check validates .goreleaser.yaml without building or publishing.
+release-check:
+	goreleaser check
+
+# release-snapshot builds every archive the release would publish, without
+# tagging, publishing or touching a remote. goreleaser's before hook compiles
+# the engine payload for all six OS/architecture pairs first; a pair without a
+# payload would silently ship a binary that needs Go on first login.
+release-snapshot:
+	goreleaser release --snapshot --clean
