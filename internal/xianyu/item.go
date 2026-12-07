@@ -41,7 +41,29 @@ type detailResponse struct {
 		CollectCnt    json.RawMessage `json:"collectCnt"`
 		DefaultPrice  bool            `json:"defaultPrice"`
 		GmtCreate     json.RawMessage `json:"gmtCreate"`
-		ImageInfos    []struct {
+		// TransportFee is what delivery costs, as the site renders it
+		// ("0.00" for 包邮, "12.00" otherwise).
+		TransportFee json.RawMessage `json:"transportFee"`
+		// CommonTags repeats the free-shipping badge as a tag ("包邮"). The
+		// fee is the fact; the tag is only how the page words it, so it is
+		// read as a fallback.
+		CommonTags []struct {
+			Text string `json:"text"`
+		} `json:"commonTags"`
+		VideoPlayInfo *struct {
+			PlayURL  string `json:"playUrl"`
+			URL      string `json:"url"`
+			Width    int    `json:"widthSize"`
+			Height   int    `json:"heightSize"`
+			VideoID  int64  `json:"videoId"`
+			MtsVideo int64  `json:"mtsVid"`
+		} `json:"videoPlayInfo"`
+		// AppraiseInfo is present exactly when the listing goes through
+		// 验货宝 (the inspection service); its title is the badge wording.
+		AppraiseInfo struct {
+			ServiceDetailTitle string `json:"serviceDetailTitle"`
+		} `json:"appraiseInfo"`
+		ImageInfos []struct {
 			URL    string `json:"url"`
 			Width  int    `json:"widthSize"`
 			Height int    `json:"heightSize"`
@@ -133,6 +155,32 @@ func (r detailResponse) parse(requested string) (Item, *Seller, error) {
 			it.Images = append(it.Images, img.URL)
 		}
 	}
+	// Delivery: transportFee is the amount, and 0.00 is the free-shipping
+	// fact, not a missing one. The 包邮 tag fills in only when the fee field
+	// is absent, so the two never disagree.
+	if fee, ok := floatFromJSON(r.ItemDO.TransportFee); ok && fee >= 0 {
+		it.ShippingFee = &fee
+		it.FreeShipping = fee == 0
+	}
+	if it.ShippingFee == nil {
+		for _, tag := range r.ItemDO.CommonTags {
+			if tag.Text == badgeFreeShipping || tag.Text == "包邮" {
+				it.FreeShipping = true
+				break
+			}
+		}
+	}
+	it.Quantity = intFromJSON(r.ItemDO.Quantity)
+	if v := r.ItemDO.VideoPlayInfo; v != nil && (v.PlayURL != "" || v.URL != "") {
+		it.Video = &ItemVideo{PlayURL: v.PlayURL, Cover: v.URL, Width: v.Width, Height: v.Height}
+		// A playUrl is the file; the picture is only a still. When the only
+		// URL is the picture, it is a cover with nothing to play.
+		if it.Video.PlayURL == "" {
+			it.Video.PlayURL, it.Video.Cover = v.URL, ""
+		}
+		it.HasVideo = true
+	}
+	it.Appraised = r.ItemDO.AppraiseInfo.ServiceDetailTitle != ""
 	if millis, _ := int64FromJSON(r.ItemDO.GmtCreate); millis > 0 {
 		it.CreatedAt = time.UnixMilli(millis)
 	}

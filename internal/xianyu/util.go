@@ -40,6 +40,26 @@ func int64FromJSON(raw json.RawMessage) (int64, error) {
 	return n, nil
 }
 
+// floatFromJSON reads a decimal the API may send as a JSON number or a quoted
+// string ("0.00" for a free-delivery fee). ok is false when the field is absent
+// or unreadable, so a caller can tell "no fee field" from "a fee of zero".
+func floatFromJSON(raw json.RawMessage) (float64, bool) {
+	raw = bytes.TrimSpace(raw)
+	if len(raw) == 0 || string(raw) == "null" {
+		return 0, false
+	}
+	if raw[0] == '"' {
+		var s string
+		if json.Unmarshal(raw, &s) != nil {
+			return 0, false
+		}
+		f, err := strconv.ParseFloat(strings.TrimSpace(s), 64)
+		return f, err == nil
+	}
+	f, err := strconv.ParseFloat(string(raw), 64)
+	return f, err == nil
+}
+
 // jsonKeys names the top-level keys of a JSON object, sorted, for diagnostics.
 // Only names: a value may be a credential and must never reach a log line or an
 // error message.

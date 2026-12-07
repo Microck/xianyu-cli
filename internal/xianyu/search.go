@@ -110,6 +110,16 @@ const (
 	tagUnknown = "tag"
 )
 
+// The image badges that do carry a fact: the site prints them as pictures, so
+// the `content` is a key rather than the label text. The keys are the live
+// ones (freeShippingIcon, 验货宝, 严选); each has a field on Item, and the
+// rest stay out of the labels so a camel-case key never reads as a tag.
+const (
+	badgeFreeShipping = "freeShippingIcon"
+	badgeAppraised    = "验货宝"
+	badgeCurated      = "严选"
+)
+
 // fishTagRoles maps a labelId to the fact it carries, using the label ids the
 // live search answers send. The id is the only reliable identity: 750 holds
 // seller service wording ("回复超快", "百分百好评", "发货极快") and 919 holds
@@ -187,9 +197,13 @@ type searchItem struct {
 	Area         string `json:"area"`
 	Nick         string `json:"userNickName"`
 	PicURL       string `json:"picUrl"`
-	Detail       struct {
+	// ShowVideoIcon says the row has a video; the search page does not say
+	// which one, so `video` stays nil here and only detail fills it.
+	ShowVideoIcon bool `json:"showVideoIcon"`
+	Detail        struct {
 		SoldPrice price  `json:"soldPrice"`
 		UserNick  string `json:"userNick"`
+		IsVideo   string `json:"isVideo"`
 	} `json:"detailParams"`
 	FishTags map[string]struct {
 		TagList []struct {
@@ -242,7 +256,22 @@ func parseSearchItem(main map[string]json.RawMessage) (Item, bool) {
 	for _, group := range sortedKeys(ex.FishTags) {
 		for _, tag := range ex.FishTags[group].TagList {
 			d := tag.Data
-			if d.Content == "" || d.Type == "img" {
+			if d.Content == "" {
+				continue
+			}
+			// Image badges are the site's own icon row: the content is a key,
+			// not display text. The three that carry a fact go to their field
+			// and stay out of the labels, because a label full of camel-case
+			// keys reads as gibberish.
+			if d.Type == "img" {
+				switch d.Content {
+				case badgeFreeShipping:
+					it.FreeShipping = true
+				case badgeAppraised:
+					it.Appraised = true
+				case badgeCurated:
+					it.Curated = true
+				}
 				continue
 			}
 			name := fishTagRole(d.LabelID, d.Content, firstNonEmpty(d.PropertyText, d.PropertyName))
@@ -313,6 +342,7 @@ func parseSearchItem(main map[string]json.RawMessage) (Item, bool) {
 	}
 	it.SellerRef = click.Args.SellerID
 	it.Wants = wantsFromTags
+	it.HasVideo = ex.ShowVideoIcon || ex.Detail.IsVideo == "true"
 	return it, true
 }
 

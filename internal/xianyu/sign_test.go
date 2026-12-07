@@ -48,7 +48,7 @@ func TestCookieValue(t *testing.T) {
 // priceRange before quickFilter, joined with semicolons, and fromFilter set
 // whenever a filter or sort applies.
 func TestPayloadFilters(t *testing.T) {
-	q := SearchQuery{Keyword: "iphone 15", PriceMin: 2000, PriceMax: 3000, Personal: true, FreeShipping: true, PublishDays: 7, Page: 2}
+	q := SearchQuery{Keyword: "iphone 15", PriceMin: 2000, PriceMax: 3000, Conditions: []string{"filterPersonal", "filterFreePostage"}, PublishDays: 7, Page: 2}
 	raw, err := q.Payload()
 	if err != nil {
 		t.Fatal(err)
@@ -86,6 +86,8 @@ func TestPayloadSort(t *testing.T) {
 		"newest":            {"create", "desc"},
 		"price_low_to_high": {"price", "asc"},
 		"price_high_to_low": {"price", "desc"},
+		"price_drop":        {"reduce", "desc"},
+		"credit":            {"credit", "credit_desc"},
 		"":                  {"", ""},
 		"relevance":         {"", ""},
 	} {
@@ -98,6 +100,84 @@ func TestPayloadSort(t *testing.T) {
 		if body["sortField"] != want[0] || body["sortValue"] != want[1] {
 			t.Errorf("Sort %q gave %v/%v, want %v", sort, body["sortField"], body["sortValue"], want)
 		}
+	}
+}
+
+// TestPayloadEveryQuickFilter pins the checkboxes the CLI ships, in the order
+// the live search page lists them, so a filter cannot be renamed into one the
+// endpoint ignores. Only filters with a live proof are here; the grammar still
+// carries any quickFilter the endpoint accepts.
+func TestPayloadEveryQuickFilter(t *testing.T) {
+	want := []string{
+		"filterPersonal", "filterAppraise", "filterFreePostage",
+		"filterHighLevelYxpSeller", "filterNew", "inspectedPhone", "filterOneKeyResell",
+	}
+	if len(QuickFilters) != len(want) {
+		t.Fatalf("QuickFilters has %d entries, want the site's %d", len(QuickFilters), len(want))
+	}
+	for i, qf := range QuickFilters {
+		if qf.Value != want[i] {
+			t.Errorf("QuickFilters[%d] = %q, want %q", i, qf.Value, want[i])
+		}
+	}
+	raw, err := (SearchQuery{Keyword: "x", Conditions: want}).Payload()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var body map[string]any
+	_ = json.Unmarshal([]byte(raw), &body)
+	got := body["propValueStr"].(map[string]any)["searchFilter"].(string)
+	if want := "quickFilter:" + strings.Join(want, ","); got != want {
+		t.Errorf("searchFilter = %q, want %q", got, want)
+	}
+}
+
+// TestPayloadRegion pins the place filter: the site sends extraFilterValue as
+// a JSON string holding divisionList, and fromFilter is set.
+func TestPayloadRegion(t *testing.T) {
+	raw, err := (SearchQuery{Keyword: "x", Division: Division{Province: "浙江", City: "杭州", Area: "西湖区"}}).Payload()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var body map[string]any
+	if err := json.Unmarshal([]byte(raw), &body); err != nil {
+		t.Fatal(err)
+	}
+	if body["fromFilter"] != true {
+		t.Error("fromFilter must be true when a place filter applies")
+	}
+	extra, ok := body["extraFilterValue"].(string)
+	if !ok {
+		t.Fatalf("extraFilterValue = %v, want the JSON string the site sends", body["extraFilterValue"])
+	}
+	var place struct {
+		DivisionList []struct {
+			Province, City, Area string
+		}
+		ExcludeMultiPlacesSellers string
+		ExtraDivision             string
+	}
+	if err := json.Unmarshal([]byte(extra), &place); err != nil {
+		t.Fatalf("extraFilterValue is not JSON: %v (%s)", err, extra)
+	}
+	if len(place.DivisionList) != 1 || place.DivisionList[0].Province != "浙江" || place.DivisionList[0].City != "杭州" || place.DivisionList[0].Area != "西湖区" {
+		t.Errorf("divisionList = %+v", place.DivisionList)
+	}
+	if place.ExcludeMultiPlacesSellers != "0" {
+		t.Errorf("excludeMultiPlacesSellers = %q, want the site's \"0\"", place.ExcludeMultiPlacesSellers)
+	}
+	// A bare province sends only province, so the whole province matches.
+	raw, _ = (SearchQuery{Keyword: "x", Division: Division{Province: "浙江"}}).Payload()
+	_ = json.Unmarshal([]byte(raw), &body)
+	extra = body["extraFilterValue"].(string)
+	if strings.Contains(extra, `"city"`) || strings.Contains(extra, `"area"`) {
+		t.Errorf("province-only filter sent %s, want no city or area key", extra)
+	}
+	// No place is the plain empty object, as before.
+	raw, _ = (SearchQuery{Keyword: "x"}).Payload()
+	_ = json.Unmarshal([]byte(raw), &body)
+	if body["extraFilterValue"] != "{}" {
+		t.Errorf("extraFilterValue = %v, want {}", body["extraFilterValue"])
 	}
 }
 

@@ -37,7 +37,149 @@ func fixtureData(t *testing.T, name string, out any) {
 	}
 }
 
-// TestDetailParsesTheRealFixture is the regression for the decode failure that
+// TestDetailReadsDeliveryQuantityVideoAndAppraisal covers the fields a buyer
+// checks before anything else and the detail call had dropped: the delivery
+// fee ("0.00" is 包邮, not a missing value), the quantity, the listing's own
+// video, and the 验货宝 badge.
+func TestDetailReadsDeliveryQuantityVideoAndAppraisal(t *testing.T) {
+	var raw detailResponse
+	fixtureData(t, "detail_item.json", &raw)
+	it, _, err := raw.parse("1100289833931")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if it.ShippingFee == nil || *it.ShippingFee != 0 {
+		t.Errorf("shipping_fee = %v, want the real transportFee 0.00", it.ShippingFee)
+	}
+	if !it.FreeShipping {
+		t.Error("free_shipping = false, want true when the fee is 0.00")
+	}
+	if it.Quantity != 1 {
+		t.Errorf("quantity = %d, want the answer's 1", it.Quantity)
+	}
+	if it.Video == nil {
+		t.Fatal("video missing: the fixture carries a videoPlayInfo with a playUrl")
+	}
+	if !strings.HasPrefix(it.Video.PlayURL, "http") || it.Video.PlayURL == "" {
+		t.Errorf("video.play_url = %q", it.Video.PlayURL)
+	}
+	if it.Video.Cover == "" {
+		t.Error("video.cover is empty; videoPlayInfo.url is the still")
+	}
+	if !it.HasVideo {
+		t.Error("has_video = false next to a video block")
+	}
+	// appraiseInfo.serviceDetailTitle is the badge wording, and its presence is
+	// what makes a listing 验货宝.
+	if !it.Appraised {
+		t.Error("appraised = false, want true for an answer with appraiseInfo")
+	}
+}
+
+// TestDetailWithoutVideoOrAppraisalStaysEmpty is the other half: an answer with
+// neither must not invent one.
+func TestDetailWithoutVideoOrAppraisalStaysEmpty(t *testing.T) {
+	var raw detailResponse
+	body := `{"itemDO":{"itemId":"1","title":"t","soldPrice":"10","transportFee":"12.00","quantity":3,"videoPlayInfo":null,"appraiseInfo":{}},` +
+		`"sellerDO":{"sellerId":"2","nick":"n"}}`
+	if err := json.Unmarshal([]byte(body), &raw); err != nil {
+		t.Fatal(err)
+	}
+	it, _, err := raw.parse("1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if it.ShippingFee == nil || *it.ShippingFee != 12 {
+		t.Errorf("shipping_fee = %v, want 12", it.ShippingFee)
+	}
+	if it.FreeShipping {
+		t.Error("free_shipping = true on a 12 yuan fee")
+	}
+	if it.Video != nil || it.HasVideo {
+		t.Errorf("video = %+v, has_video = %v, want both empty", it.Video, it.HasVideo)
+	}
+	if it.Appraised {
+		t.Error("appraised = true with an empty appraiseInfo")
+	}
+	if it.Quantity != 3 {
+		t.Errorf("quantity = %d, want 3", it.Quantity)
+	}
+}
+
+// TestMissingTransportFeeIsDistinguishable pins why the fee is a pointer: a
+// listing that says nothing about delivery and one that says 0.00 are
+// different facts, and only 0.00 means 包邮.
+func TestMissingTransportFeeIsDistinguishable(t *testing.T) {
+	var raw detailResponse
+	if err := json.Unmarshal([]byte(`{"itemDO":{"itemId":"1","title":"t","soldPrice":"10"},"sellerDO":{"sellerId":"2"}}`), &raw); err != nil {
+		t.Fatal(err)
+	}
+	it, _, err := raw.parse("1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if it.ShippingFee != nil {
+		t.Errorf("shipping_fee = %v, want nil when the answer has no transportFee", it.ShippingFee)
+	}
+	if it.FreeShipping {
+		t.Error("free_shipping = true without a fee or a 包邮 tag")
+	}
+	// The 包邮 common tag alone still means free delivery.
+	var tagged detailResponse
+	if err := json.Unmarshal([]byte(`{"itemDO":{"itemId":"1","title":"t","soldPrice":"10","commonTags":[{"text":"包邮"}]},"sellerDO":{"sellerId":"2"}}`), &tagged); err != nil {
+		t.Fatal(err)
+	}
+	it2, _, err := tagged.parse("1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !it2.FreeShipping || it2.ShippingFee != nil {
+		t.Errorf("tag-only answer: free_shipping = %v, fee = %v, want true with no fee", it2.FreeShipping, it2.ShippingFee)
+	}
+}
+
+// TestSearchReadsTheImageBadges pins that the icon row carries facts: 包邮,
+// 验货宝, 严选 and the video flag used to be discarded as decoration, so a
+// search row could never say whether a listing shipped free.
+func TestSearchReadsTheImageBadges(t *testing.T) {
+	var raw searchResponse
+	fixtureData(t, "search_page1.json", &raw)
+	items, _, _ := raw.items(1)
+	if len(items) != 6 {
+		t.Fatalf("items = %d, want 6", len(items))
+	}
+	byID := make(map[string]Item, len(items))
+	for _, it := range items {
+		byID[it.ID] = it
+	}
+	if !byID["1100289833931"].Appraised {
+		t.Error("1100289833931 carries the 验货宝 icon; appraised should be true")
+	}
+	if !byID["1100289833931"].HasVideo {
+		t.Error("1100289833931 has showVideoIcon true; has_video should be true")
+	}
+	if !byID["1101372540795"].FreeShipping {
+		t.Error("1101372540795 carries freeShippingIcon; free_shipping should be true")
+	}
+	if !byID["1100289549310"].Curated {
+		t.Error("1100289549310 carries the 严选 icon; curated should be true")
+	}
+	// A row without the icon must not claim it.
+	if byID["1098240491070"].FreeShipping || byID["1098240491070"].HasVideo {
+		t.Errorf("1098240491070 = %+v, want no shipping or video badge", byID["1098240491070"])
+	}
+	// The icon keys never leak into the labels as camel-case text.
+	for _, it := range items {
+		for _, l := range it.Labels {
+			switch l.Value {
+			case badgeFreeShipping, badgeAppraised, badgeCurated:
+				t.Errorf("image badge %q leaked into labels of %s", l.Value, it.ID)
+			}
+		}
+	}
+}
+
+// TestSearchDetailParsesTheRealFixture is the regression for the decode failure that
 // broke `xianyu item`: sellerDO.identityTags is an array of objects, and
 // typing it as []string made every listing with a verification badge fail with
 // `json: cannot unmarshal object into ... of type string` (exit 7).

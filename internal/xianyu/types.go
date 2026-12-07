@@ -53,10 +53,28 @@ type Item struct {
 	// SellerRef is the opaque, encrypted seller handle a search answer uses in
 	// place of the id. It is not a userId and no command accepts it; it is
 	// here only so a caller can tell two sellers apart.
-	SellerRef string    `json:"seller_ref,omitempty"`
-	Seller    string    `json:"seller,omitempty"`
-	Location  string    `json:"location,omitempty"`
-	Images    []string  `json:"images,omitempty"`
+	SellerRef string   `json:"seller_ref,omitempty"`
+	Seller    string   `json:"seller,omitempty"`
+	Location  string   `json:"location,omitempty"`
+	Images    []string `json:"images,omitempty"`
+	// ShippingFee is what the seller charges for delivery, in yuan. It is a
+	// pointer because zero is a fact ("包邮"): 0 and absent are different. Only
+	// detail carries it; the search page shows just the free-shipping badge.
+	ShippingFee  *float64 `json:"shipping_fee,omitempty"`
+	FreeShipping bool     `json:"free_shipping,omitempty"`
+	// Quantity is how many units the listing sells, detail only.
+	Quantity int `json:"quantity,omitempty"`
+	// Video is the listing's own video clip, detail only. Search says whether
+	// one exists but not which.
+	Video *ItemVideo `json:"video,omitempty"`
+	// HasVideo is the video flag alone, which is all a search row carries.
+	HasVideo bool `json:"has_video,omitempty"`
+	// Appraised marks a listing sold through Goofish's 验货宝 inspection
+	// service: the item goes to an inspection centre before the buyer
+	// confirms. Curated marks 严选, the site's curated listings.
+	Appraised bool `json:"appraised,omitempty"`
+	Curated   bool `json:"curated,omitempty"`
+
 	Wants     int       `json:"wants,omitempty"`
 	Views     int       `json:"views,omitempty"`
 	Collected int       `json:"collected,omitempty"`
@@ -70,6 +88,15 @@ type Item struct {
 	// PriceDrop is the cut as the page words it ("累计降价15%", "累计降价40元").
 	PriceDrop string `json:"price_drop,omitempty"`
 	URL       string `json:"url"`
+}
+
+// ItemVideo is a listing's video clip. PlayURL is the file to play; Cover is
+// the still the search page shows for it.
+type ItemVideo struct {
+	PlayURL string `json:"play_url"`
+	Cover   string `json:"cover,omitempty"`
+	Width   int    `json:"width,omitempty"`
+	Height  int    `json:"height,omitempty"`
 }
 
 // ItemLabel is one spec line: the page's property name and its value.
@@ -126,22 +153,63 @@ type SearchQuery struct {
 	// Sort is create-desc (newest), price-asc or price-desc; empty is
 	// Goofish's own relevance.
 	Sort string
-	// Personal keeps only private sellers; FreeShipping only listings that
-	// post for free. Both are quickFilter fragments.
-	Personal     bool
-	FreeShipping bool
+	// Conditions are quickFilter fragments (filterPersonal, filterFreePostage
+	// and the rest); see QuickFilters. The order they are given in is kept,
+	// because it is the order the site sends them in.
+	Conditions []string
 	// PublishDays keeps only listings from the last N days.
 	PublishDays int
-	Page        int
-	PerPage     int
+	// Division narrows the search to a place: province, city and area, as the
+	// site's own picker sends them (extraFilterValue).
+	Division Division
+	Page     int
+	PerPage  int
 }
 
-// Orders are the sort choices the search payload understands.
-var Orders = []string{"relevance", "newest", "price_low_to_high", "price_high_to_low"}
+// Division is one place filter. A province alone matches the whole province; a
+// city narrows it, an area narrows it further. The site sends the Chinese names
+// the picker displays ("浙江", "杭州", "西湖区"), never an id.
+type Division struct {
+	Province string
+	City     string
+	Area     string
+}
+
+// Empty reports that the filter names no place, so nothing is sent.
+func (d Division) Empty() bool { return d.Province == "" && d.City == "" && d.Area == "" }
+
+// QuickFilters are the site's own checkbox filters, in the order its picker
+// lists them. Every value here is read from the live search page's bundle
+// (idle-pc/xy-site, p_search-index.js, checkBoxFilters) and honoured by the
+// endpoint.
+var QuickFilters = []struct{ Flag, Value, Label string }{
+	{"personal", "filterPersonal", "个人闲置 (private sellers only)"},
+	{"appraised", "filterAppraise", "验货宝 (sold through the inspection service)"},
+	{"free-shipping", "filterFreePostage", "包邮 (free delivery)"},
+	{"good-shop", "filterHighLevelYxpSeller", "超赞鱼小铺 (top-rated fish shop sellers)"},
+	{"new", "filterNew", "全新 (brand new)"},
+	{"curated", "inspectedPhone", "严选 (curated listings)"},
+	{"resell", "filterOneKeyResell", "转卖 (resale of a recent purchase)"},
+}
+
+// Orders are the sort choices the search payload understands: the site's own
+// sortField/sortValue pairs, read from the same bundle.
+var Orders = []string{"relevance", "newest", "price_low_to_high", "price_high_to_low", "price_drop", "credit"}
+
+// orderFields maps an order name to the pair the site sends. Relevance is the
+// absence of both.
+var orderFields = map[string][2]string{
+	"newest":            {"create", "desc"},
+	"price_low_to_high": {"price", "asc"},
+	"price_high_to_low": {"price", "desc"},
+	"price_drop":        {"reduce", "desc"},
+	"credit":            {"credit", "credit_desc"},
+}
 
 // Payload renders the query into the mtop search body. The shape is the one
 // the web app sends; fromFilter is true whenever anything but a bare keyword
-// is set, and priceRange precedes quickFilter inside searchFilter.
+// is set, and priceRange precedes publishDays and quickFilter inside
+// searchFilter.
 func (q SearchQuery) Payload() (string, error) {
 	var filters []string
 	if q.PriceMin > 0 || q.PriceMax > 0 {
@@ -157,27 +225,16 @@ func (q SearchQuery) Payload() (string, error) {
 	if q.PublishDays > 0 {
 		filters = append(filters, "publishDays:"+strconv.Itoa(q.PublishDays))
 	}
-	var quick []string
-	if q.Personal {
-		quick = append(quick, "filterPersonal")
-	}
-	if q.FreeShipping {
-		quick = append(quick, "filterFreePostage")
-	}
-	if len(quick) > 0 {
-		filters = append(filters, "quickFilter:"+strings.Join(quick, ","))
+	if len(q.Conditions) > 0 {
+		filters = append(filters, "quickFilter:"+strings.Join(q.Conditions, ","))
 	}
 	var sortField, sortValue string
-	switch q.Sort {
-	case "newest":
-		sortField, sortValue = "create", "desc"
-	case "price_low_to_high":
-		sortField, sortValue = "price", "asc"
-	case "price_high_to_low":
-		sortField, sortValue = "price", "desc"
-	case "", "relevance":
-	default:
-		return "", Usage("--order must be one of %s", strings.Join(Orders, ", "))
+	if q.Sort != "" && q.Sort != "relevance" {
+		pair, ok := orderFields[q.Sort]
+		if !ok {
+			return "", Usage("--order must be one of %s", strings.Join(Orders, ", "))
+		}
+		sortField, sortValue = pair[0], pair[1]
 	}
 	page, rows := q.Page, q.PerPage
 	if page <= 0 {
@@ -186,14 +243,30 @@ func (q SearchQuery) Payload() (string, error) {
 	if rows <= 0 {
 		rows = 30
 	}
+	extra := "{}"
+	if !q.Division.Empty() {
+		raw, err := json.Marshal(searchExtra{
+			DivisionList: []searchDivision{{
+				Province: q.Division.Province,
+				City:     q.Division.City,
+				Area:     q.Division.Area,
+			}},
+			ExcludeMultiPlacesSellers: "0",
+			ExtraDivision:             "",
+		})
+		if err != nil {
+			return "", err
+		}
+		extra = string(raw)
+	}
 	body := searchBody{
 		PageNumber:        page,
 		Keyword:           q.Keyword,
-		FromFilter:        len(filters) > 0 || sortField != "",
+		FromFilter:        len(filters) > 0 || sortField != "" || !q.Division.Empty(),
 		RowsPerPage:       rows,
 		SearchReqFromPage: "pcSearch",
 		PropValueStr:      searchProp{SearchFilter: strings.Join(filters, ";")},
-		ExtraFilterValue:  "{}",
+		ExtraFilterValue:  extra,
 		UserPositionJSON:  "{}",
 		SortField:         sortField,
 		SortValue:         sortValue,
@@ -226,6 +299,21 @@ type searchBody struct {
 
 type searchProp struct {
 	SearchFilter string `json:"searchFilter"`
+}
+
+// searchExtra is the extraFilterValue body: the place filter. The site sends it
+// as a JSON string inside the payload, so it is marshalled separately.
+type searchExtra struct {
+	DivisionList []searchDivision `json:"divisionList"`
+	// ExcludeMultiPlacesSellers is the site's own string flag ("0"/"1").
+	ExcludeMultiPlacesSellers string `json:"excludeMultiPlacesSellers"`
+	ExtraDivision             string `json:"extraDivision"`
+}
+
+type searchDivision struct {
+	Province string `json:"province,omitempty"`
+	City     string `json:"city,omitempty"`
+	Area     string `json:"area,omitempty"`
 }
 
 func trimFloat(f float64) string {

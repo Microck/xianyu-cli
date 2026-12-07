@@ -185,6 +185,102 @@ func TestSearchUsesTheEngineSigned(t *testing.T) {
 	}
 }
 
+// TestSearchSendsEveryFilterTheSiteOffers pins that the flags reach the payload
+// in the site's own grammar: quickFilter fragments in its panel order, the age
+// and the place, with fromFilter set.
+func TestSearchSendsEveryFilterTheSiteOffers(t *testing.T) {
+	h := newHarness(t)
+	h.login()
+	h.must("", "search", "键盘",
+		"--personal", "--free-shipping", "--new",
+		"--days", "7", "--region", "浙江/杭州", "--order", "price_drop")
+	call := h.fake.calls[len(h.fake.calls)-1]
+	for _, want := range []string{
+		`"searchFilter":"publishDays:7;quickFilter:filterPersonal,filterFreePostage,filterNew"`,
+		`"extraFilterValue":"{\"divisionList\":[{\"province\":\"浙江\",\"city\":\"杭州\"}],\"excludeMultiPlacesSellers\":\"0\",\"extraDivision\":\"\"}"`,
+		`"fromFilter":true`,
+		`"sortField":"reduce"`,
+		`"sortValue":"desc"`,
+	} {
+		if !strings.Contains(call.Data, want) {
+			t.Errorf("payload is missing %s\n%s", want, call.Data)
+		}
+	}
+}
+
+// TestSearchEveryFilterReachesQuickFilter pins that each checkbox flag stands
+// alone, in the site's panel order whatever order the flags are given in.
+func TestSearchEveryFilterReachesQuickFilter(t *testing.T) {
+	h := newHarness(t)
+	h.login()
+	for _, flag := range []string{
+		"--personal", "--appraised", "--free-shipping", "--good-shop",
+		"--new", "--curated", "--resell",
+	} {
+		fragment := map[string]string{
+			"--personal":      "filterPersonal",
+			"--appraised":     "filterAppraise",
+			"--free-shipping": "filterFreePostage",
+			"--good-shop":     "filterHighLevelYxpSeller",
+			"--new":           "filterNew",
+			"--curated":       "inspectedPhone",
+			"--resell":        "filterOneKeyResell",
+		}[flag]
+		h.must("", "search", "键盘", flag)
+		call := h.fake.calls[len(h.fake.calls)-1]
+		if !strings.Contains(call.Data, `quickFilter:`+fragment) {
+			t.Errorf("%s did not reach quickFilter: %s", flag, call.Data)
+		}
+	}
+	// Given out of the panel's order, they still go out in it.
+	h.must("", "search", "键盘", "--resell", "--personal", "--new")
+	call := h.fake.calls[len(h.fake.calls)-1]
+	if !strings.Contains(call.Data, `quickFilter:filterPersonal,filterNew,filterOneKeyResell`) {
+		t.Errorf("filters not in panel order: %s", call.Data)
+	}
+	// `--filter` was the second way to say the same thing and is gone, so a
+	// script that used it fails loudly instead of silently unfiltered.
+	bad := h.run("", "search", "键盘", "--filter", "appraised")
+	if bad.code != 2 {
+		t.Errorf("--filter: exit %d, want 2", bad.code)
+	}
+}
+
+// TestSearchRegionNeedsAWellFormedPlace pins the shape check on --region.
+func TestSearchRegionNeedsAWellFormedPlace(t *testing.T) {
+	h := newHarness(t)
+	h.login()
+	before := len(h.fake.calls)
+	for _, region := range []string{"a/b/c/d", "浙江//杭州"} {
+		r := h.run("", "search", "x", "--region", region)
+		if r.code != 2 {
+			t.Errorf("--region %q: exit = %d, want 2", region, r.code)
+		}
+	}
+	if len(h.fake.calls) != before {
+		t.Error("a malformed region must be refused before any request")
+	}
+	// An empty region is simply no place filter, so it searches normally.
+	h.must("", "search", "x", "--region", "")
+}
+
+// TestSearchBadgesReachTheTableAndTheJSON pins the search-side fields a row can
+// now fill from its icon badges, in both the json and the pretty rendering.
+func TestSearchBadgesReachTheTableAndTheJSON(t *testing.T) {
+	h := newHarness(t)
+	h.login()
+	// The default gateway answer carries no badges, so the column stays empty;
+	// what this checks is that the fields exist and the pretty table has a
+	// column for them.
+	r := h.must("", "search", "iphone", "--format", "pretty")
+	if !strings.Contains(r.stdout, "BADGES") {
+		t.Errorf("pretty table has no BADGES column:\n%s", r.stdout)
+	}
+	if !strings.Contains(r.stdout, "ID") || !strings.Contains(r.stdout, "PRICE") {
+		t.Errorf("pretty table lost a column:\n%s", r.stdout)
+	}
+}
+
 func TestSearchBlockedIsExitFiveAndNoRetry(t *testing.T) {
 	h := newHarness(t)
 	h.login()

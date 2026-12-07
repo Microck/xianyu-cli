@@ -8,6 +8,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/Microck/xianyu-cli/internal/agent"
 	"github.com/Microck/xianyu-cli/internal/output"
 	"github.com/Microck/xianyu-cli/internal/xianyu"
 )
@@ -18,6 +19,9 @@ import (
 type itemView struct {
 	xianyu.Item
 	Seller *xianyu.Seller `json:"seller,omitempty"`
+	// AgentLinks are the shopping-agent links for --agent (or the config's
+	// default_agent); empty when neither names one.
+	AgentLinks []agent.Link `json:"agent_links,omitempty"`
 	// Rate is the conversion the prices were rendered with; omitted when they
 	// stay in yuan.
 	Rate *xianyu.Rate `json:"rate,omitempty"`
@@ -62,18 +66,30 @@ func (v itemView) Pretty(w io.Writer, color bool) {
 		}
 		rows = append(rows, []string{"price drop", drop})
 	}
+	if it.Appraised {
+		rows = append(rows, []string{"inspection", "验货宝"})
+	}
+	if it.Quantity > 1 {
+		rows = append(rows, []string{"quantity", strconv.Itoa(it.Quantity)})
+	}
+	if it.ShippingFee != nil {
+		if *it.ShippingFee == 0 {
+			rows = append(rows, []string{"shipping", "包邮 (free)"})
+		} else {
+			rows = append(rows, []string{"shipping", "¥" + strconv.FormatFloat(*it.ShippingFee, 'f', 2, 64)})
+		}
+	} else if it.FreeShipping {
+		rows = append(rows, []string{"shipping", "包邮 (free)"})
+	}
+	if it.Video != nil {
+		video := it.Video.PlayURL
+		if video == "" {
+			video = it.Video.Cover
+		}
+		rows = append(rows, []string{"video", output.Dim(video, color)})
+	}
 	if it.Location != "" {
 		rows = append(rows, []string{"place", it.Location})
-	}
-	if it.Uploaded != "" {
-		rows = append(rows, []string{"published", it.Uploaded})
-	}
-	if it.PriceDrop != "" {
-		drop := it.PriceDrop
-		if it.DroppedAt != "" {
-			drop += " (" + it.DroppedAt + ")"
-		}
-		rows = append(rows, []string{"price drop", drop})
 	}
 	if it.Seller != "" {
 		who := it.Seller
@@ -100,6 +116,13 @@ func (v itemView) Pretty(w io.Writer, color bool) {
 		}
 	}
 	rows = append(rows, []string{"url", output.Dim(it.URL, color)})
+	for _, l := range v.AgentLinks {
+		cell := output.Dim(l.URL, color)
+		if l.Note != "" {
+			cell += "\n" + output.Dim(l.Note, color)
+		}
+		rows = append(rows, []string{"agent " + l.Agent, cell})
+	}
 	output.Table(w, color, nil, rows)
 	rateHint(w, color, v.Rate)
 	if it.Description != "" {
@@ -127,12 +150,25 @@ func (v itemView) Pretty(w io.Writer, color bool) {
 }
 
 func (a *App) itemCmd() *cobra.Command {
-	var seller bool
+	var (
+		seller bool
+		agents []string
+	)
 	cmd := &cobra.Command{
 		Use:   "item ID",
 		Short: "Show one listing",
-		Long: `Show one listing's detail: the price of record, the structured spec lines
-(condition, brand, model, storage...), the description and the seller block.
+		Long: `Show one listing's detail: the price of record, the original price, the
+structured spec lines (condition, brand, model, storage...), the description,
+the photos, the location, the delivery fee and the seller block.
+
+shipping_fee is what delivery costs, and 0 is "包邮"; free_shipping says the
+same thing as a boolean, so a script need not read the number. quantity is how
+many units are for sale, video carries the clip's play_url and cover when the
+listing has one, and appraised marks a listing sold through 验货宝.
+
+--agent adds shopping-agent links to the output, for buying the item through a
+forwarding agent; it takes the same names "xianyu agent" does and defaults to
+the config's default_agent. The link is built locally, with no request.
 
 The id is goofish's item id, the number in www.goofish.com/item?id=ID. Detail
 is the only command that returns the numeric seller_id that "user show" and
@@ -162,10 +198,25 @@ is the only command that returns the numeric seller_id that "user show" and
 			if err != nil {
 				return err
 			}
-			return a.Printer.Print(itemView{Item: it, Seller: s, Rate: rate})
+			want, err := a.agentSelection(agents)
+			if err != nil {
+				return err
+			}
+			// No --agent and no default_agent means no links: `item` is a
+			// detail command, and the whole roster belongs to `agent`.
+			var links []agent.Link
+			if len(want) > 0 {
+				links, err = agent.Links(want, agent.Item{ID: it.ID, URL: it.URL})
+				if err != nil {
+					return err
+				}
+			}
+			return a.Printer.Print(itemView{Item: it, Seller: s, AgentLinks: links, Rate: rate})
 		},
 	}
 	cmd.Flags().BoolVar(&seller, "seller", false, "show the seller block in pretty output")
+	cmd.Flags().StringSliceVar(&agents, "agent", nil, "add these agents' buy links (repeatable or comma separated; default the config's default_agent)")
+	_ = cmd.RegisterFlagCompletionFunc("agent", cobra.FixedCompletions(agent.IDs(), cobra.ShellCompDirectiveNoFileComp))
 	return cmd
 }
 
