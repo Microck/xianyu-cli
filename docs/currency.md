@@ -55,10 +55,11 @@ The european central bank's daily reference rates, served keyless by
 [frankfurter](https://api.frankfurter.dev) over plain HTTP at
 `https://api.frankfurter.dev/v1/latest?base=CNY`.
 
-That is the only host the CLI contacts that is not goofish. It takes a separate
-`net/http` client: it never goes through the session engine, is never sent a
-goofish cookie, is never paced by the goofish gate, and does not count against
-the per-command request budget.
+That is one of two hosts the CLI contacts that are not goofish (the other is a
+share link's shortener, followed only when `xianyu agent` is given one). It
+takes a separate `net/http` client: it never goes through the session engine, is
+never sent a goofish cookie, is never paced by the goofish gate, and does not
+count against the per-command request budget.
 
 ## Caching and failure
 
