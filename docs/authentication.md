@@ -69,9 +69,9 @@ keeps whatever goofish sets in return.
   minutes while it runs. A command also reads the cookie header back after each
   call, so it signs with the current token.
 - **Four cookies are protected.** `cookie2`, `unb`, `sgcookie` and `_tb_token_`
-  are never replaced by a renewal. The renewal endpoint answers with
-  `cookie2=...; Max-Age=-1`, and without the protected list the engine would
-  delete the real session on its first rotation.
+  cannot be replaced by ordinary replies. A successful renewal can update
+  or delete them. The CLI checks for the required session cookie before
+  using the account and after a manual refresh.
 - **The engine runs only while commands do.** It starts with the first command
   that needs the account, and stops ten seconds after the last one exits. Every
   command rotates the token on its own, so unattended renewal is optional.
@@ -85,15 +85,20 @@ import is removed from the vault and the previous session stays.
 
 ```bash
 xianyu auth status          # local metadata; works offline
-xianyu auth status --check  # ask the engine and goofish; proves the session
+xianyu auth status --check  # ask the engine and goofish; check the account identity
 xianyu auth refresh         # renew the mtop token now
 xianyu auth logout          # forget this profile's session, keep its config
 ```
 
-`auth status` prints the profile, the account id and nick, the engine's state,
-the last and next renewal, the cookie count, and the cooldown while one lasts.
-`refresh` fails when goofish has revoked the login, and then only a new
-`auth login` helps.
+`auth status` shows local profile information. Add `--check` to see the
+engine state and test the account. Read `session_valid` for the outcome.
+If the check is inconclusive, the CLI omits that field, keeps `logged_in`
+at its local value and reports `check_error` and `reason`.
+
+`auth refresh` rotates the mtop token. A successful refresh alone cannot
+confirm the account identity. If the engine reports `renewal_uncertain`,
+it has paused automatic renewal. Check `auth service status` before taking
+further action.
 
 ## Keep it renewed between commands
 

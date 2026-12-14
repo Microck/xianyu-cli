@@ -5,11 +5,6 @@ import (
 	"time"
 )
 
-// The account's cookies live in the Galleton session engine, not in the CLI.
-// The engine attaches them to every request and keeps whatever the gateway
-// sets; `_m_h5_tk` rotates constantly and cookie2 must never be replaced by
-// the guest value the renewal endpoint answers with.
-
 // Provider names the session engine's provider. Goofish has one site, so one
 // provider, whatever base a test points the client at.
 const Provider = "goofish"
@@ -19,10 +14,8 @@ const Provider = "goofish"
 // it as ten-minute-lived; five minutes is comfortably inside either.
 const RefreshInterval = 300
 
-// ProtectedCookies are the cookies no renewal may replace. The very endpoint
-// used for renewal (the guest home feed) answers with `cookie2=…; Max-Age=-1`;
-// without this list the engine would delete the real session on its first
-// rotation. It is the one field that looks optional and destroys logins.
+// ProtectedCookies prevents ordinary replies from replacing login cookies.
+// Successful renewals can still replace or delete them.
 var ProtectedCookies = []string{"cookie2", "unb", "sgcookie", "_tb_token_"}
 
 // MaxRequestBody bounds one managed request; mtop bodies are a few KiB.
@@ -75,6 +68,7 @@ type adapterProvider struct {
 // never land in the adapter file. interval is the CLI's request gap, which the
 // engine keeps between its own calls too.
 func Adapter(withProxy bool, interval time.Duration) ([]byte, error) {
+	blockStatuses := []int{200, 403, 418, 429}
 	p := adapterProvider{
 		Name:    Provider,
 		Kind:    "http",
@@ -106,11 +100,15 @@ func Adapter(withProxy bool, interval time.Duration) ([]byte, error) {
 		RefreshBeforeSeconds:   60,
 		CookieDomain:           ".goofish.com",
 		ProtectedCookies:       ProtectedCookies,
-		// A baxia wall is an HTML page, whatever its status; the engine counts
-		// it as a block with a backoff, not a dead login.
+		// A JSON Block can arrive with HTTP 200. Recognize it before the
+		// engine accepts the response as a successful renewal.
 		BlockSignatures: []blockSignature{
-			{Status: []int{200, 403, 418, 429}, BodyContains: "baxia"},
-			{Status: []int{200, 403, 418, 429}, BodyContains: "x5sec"},
+			{Status: blockStatuses, BodyContains: "RGV587_ERROR"},
+			{Status: blockStatuses, BodyContains: "FAIL_SYS_USER_VALIDATE"},
+			{Status: blockStatuses, BodyContains: "FAIL_SYS_ILLEGAL_ACCESS"},
+			{Status: blockStatuses, BodyContains: "FAIL_SYS_TRAFFIC_LIMIT"},
+			{Status: blockStatuses, BodyContains: "baxia"},
+			{Status: blockStatuses, BodyContains: "x5sec"},
 			{Status: []int{403}, NotJSON: true},
 		},
 		MinIntervalMS:        int(interval / time.Millisecond),

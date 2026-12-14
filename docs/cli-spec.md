@@ -48,19 +48,30 @@ cooldown refusal prints nothing, because there is no result).
 | 0 | success, including nothing to report |
 | 1 | generic failure |
 | 2 | usage: bad flags, bad id, page or request cap, cancelled prompt |
-| 3 | auth: no session, rejected session, or an mtop token error twice |
+| 3 | authentication failed. Read `reason` before requesting a new login |
 | 4 | not found: item, user |
 | 5 | blocked: any risk-control refusal, or any request during the cooldown |
 | 6 | network or timeout |
 | 7 | API changed: known endpoint, unexpected shape |
 | 130 | interrupted |
 
+Authentication errors include a stable `reason` in JSON when known. Only
+`session_expired`, `reauth_required` and `session_missing` call for a fresh login.
+`token_rejected`, `renewal_uncertain`, `configuration_error`, `engine_access`,
+`access_denied` and `identity_unconfirmed` do not establish expiry.
+
+`auth status --check` reports `session_valid` as true on success and false for
+a rejected or missing session. An inconclusive check omits `session_valid`
+and returns `check_error` and a `reason`. Blocks still exit 5. Offline status
+reports stored state only. Refresh verifies the required session cookie remains
+available after renewal.
+
 ## Command flags
 
 | command | flags |
 |---|---|
-| `search` | `--price-from`, `--price-to` (yuan), `--order relevance\|newest\|price_low_to_high\|price_high_to_low\|price_drop\|credit`, one flag per checkbox filter (`--personal`, `--appraised`, `--free-shipping`, `--good-shop`, `--new`, `--curated`, `--resell`), `--days`, `--region PROVINCE[/CITY[/AREA]]`, `--page` (from 1), `--pages` (1..5), `--limit` |
-| `item` | `--seller` (pretty only), `--agent NAME[,NAME...]` (adds `agent_links`; default the config's `default_agent`; no request) |
+| `search` | `--guest`, `--price-from`, `--price-to` (yuan), `--order relevance\|newest\|price_low_to_high\|price_high_to_low\|price_drop\|credit`, one flag per checkbox filter (`--personal`, `--appraised`, `--free-shipping`, `--good-shop`, `--new`, `--curated`, `--resell`), `--days`, `--region PROVINCE[/CITY[/AREA]]`, `--page` (from 1), `--pages` (1..5), `--limit` |
+| `item` | `--guest`, `--seller` (pretty only), `--agent NAME[,NAME...]` (adds `agent_links`; default the config's `default_agent`; no request) |
 | `user items`, `me listings`, `me favorites` | `--page` (from 1), `--limit` (1..50, the page size: `--page 2 --limit 5` is rows 6-10) |
 | `auth login` | `--cookies FILE`, `--cookies-stdin`, `--timeout`, `--service`, `--no-service`, `--domain` |
 | `auth service` | `run`, `enable`, `disable`, `status`, `stop`; `enable`/`disable` print one JSON document |
@@ -68,6 +79,19 @@ cooldown refusal prints nothing, because there is no result).
 | `auth logout`, `profile remove`, `cooldown clear` | `--yes` |
 | `config set` | five keys (`default_profile`, `request_interval`, `proxy`, `currency`, `default_agent`); validated before writing: interval floor 350ms, proxy without credentials, a three-letter currency code, an agent that has a Xianyu link, known keys only. Values are strings, so a profile named `true` stays a name |
 | `agent` | `--agent NAME[,NAME...]` (repeatable; default every agent, else `default_agent`), `--reverse`. No session, no mtop call; a short link costs one plain HTTP follow with no cookie |
+
+## Guest browsing
+
+With `--guest`, `search` sends the keyword to Hubbuy's Xianyu channel and
+`item` sends the numeric item id in a Goofish link to Fishgoo. Each runs
+Chrome or Chromium with a fresh temporary profile, without Galleton.
+The normal commands still require a session. No automatic switch occurs.
+
+Guest search returns the first batch of listings and supports `--limit`.
+Other search filters, pagination and `item --seller` require a session.
+Prices are in yuan, with zero meaning unknown. Titles may be translated.
+If no listings can be confirmed, the command reports an error.
+The [guest browser](../docs-site/public/guest-browse.html) also works manually.
 
 ## Listing fields
 
@@ -146,7 +170,7 @@ underscore. `XIANYU_BASE_URL` moves the gateway for tests only.
 
 | command | mtop api | notes |
 |---|---|---|
-| the session engine before each rotation, `doctor`'s gateway check | `mtop.taobao.idlehome.home.webpc.feed` | goofish's guest-safe home feed, the only call that rotates `_m_h5_tk` without replacing `cookie2` |
+| the session engine before each rotation, `doctor`'s gateway check | `mtop.taobao.idlehome.home.webpc.feed` | guest-safe home feed for token rotation. JSON Blocks during renewal trigger the same cooldown as foreground Blocks |
 | `search` | `mtop.taobao.idlemtopsearch.pc.search` | one page per call; `--pages` bounds it at 5 |
 | `item` | `mtop.taobao.idle.pc.detail` | the only answer with the numeric `userId` |
 | `user show`, `me show` | `mtop.idle.web.user.page.head` | the profile header; `me show` proves the answer names the session's own id, so it doubles as the session check |
@@ -162,8 +186,10 @@ engine after each call, so a rotated token is picked up in the same command.
 
 ## Hosts outside goofish
 
-Two, both over plain HTTP with their own client and neither ever sent a goofish
-cookie or put through the session engine or the gate.
+Guest commands open Hubbuy or Fishgoo and their page resources in a temporary
+browser profile. These pages never receive the stored Goofish session.
+
+Two other operations use their own HTTP clients outside the session engine.
 
 - The rate host, `api.frankfurter.dev`. CNY asks for no call at all.
 - A share link's own shortener, and only when `xianyu agent` is given one. The

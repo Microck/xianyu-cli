@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Browse Xianyu as a guest</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      color: light-dark(#211008, #f8efe0);
+      background: light-dark(#fffdf7, #120a06);
+      font: 1rem/1.5 system-ui, sans-serif;
+    }
+    body { max-width: 39rem; margin: 8vh auto; padding: 0 1.25rem; }
+    h1 { font-size: clamp(1.5rem, 5vw, 2rem); }
+    section { margin-block: 2rem; }
+    label { font-weight: 600; }
+    .row { display: flex; gap: .5rem; margin-block: .5rem; }
+    input, .action { font: inherit; padding: .6rem .8rem; border-radius: .5rem; }
+    input { flex: 1; min-width: 0; border: 1px solid #968771; }
+    input::placeholder { color: light-dark(#6d6251, #c2b9ad); }
+    .action {
+      min-width: 4rem;
+      text-align: center;
+      text-decoration: none;
+      font-weight: 600;
+      background: #f7be27;
+      color: #211008;
+    }
+    .action:not([href]) { opacity: .5; }
+    .action[href]:hover { text-decoration: underline; }
+    :focus-visible { outline: 2px solid light-dark(#8a5f00, #f7be27); outline-offset: 3px; }
+    p { margin: 0; font-size: .9rem; color: light-dark(#5c4a2e, #c2ae90); }
+  </style>
+</head>
+<body>
+  <h1>Browse Xianyu as a guest</h1>
+  <section>
+    <label for="query">Search Xianyu on Hubbuy</label>
+    <div class="row">
+      <input id="query" type="search" value="Alpha M65" aria-describedby="hint">
+      <a id="search" class="action" target="_blank" rel="noopener noreferrer">Search ↗</a>
+    </div>
+    <p id="hint">Try “M65 夹克” for more jackets. If Hubbuy says “No products yet”, click Refresh and give it about 30 seconds.</p>
+  </section>
+  <section>
+    <label for="item">View the item on Fishgoo</label>
+    <div class="row">
+      <input id="item" type="text" placeholder="Item URL or ID" autocomplete="off" spellcheck="false" aria-describedby="help">
+      <a id="view" class="action" target="_blank" rel="noopener noreferrer">View ↗</a>
+    </div>
+    <p id="help" aria-live="polite">Click a result on Hubbuy and paste the new tab’s address here, even if it asks you to sign in. Only the item number goes into the Goofish link sent to Fishgoo.</p>
+  </section>
+  <noscript>Enable JavaScript to build these links in your browser.</noscript>
+  <script>
+    function itemNumber(value) {
+      if (/^\d+$/.test(value)) return value;
+      const url = URL.parse(value);
+      if (!url || url.protocol !== 'https:') return;
+      if (url.hostname === 'www.goofish.com' && url.pathname === '/item') {
+        const id = url.searchParams.get('id');
+        return /^\d+$/.test(id) ? id : undefined;
+      }
+      if (url.hostname !== 'www.hubbuy.com') return;
+
+      // Hubbuy keeps the selected item path in the sign-in page's redirect.
+      const path = url.pathname.endsWith('/login') ? url.searchParams.get('redirect') : url.pathname;
+      return path?.match(/^\/(?:[a-z]{2}\/)?product\/7\/(\d+)(?:[/?#]|$)/)?.[1];
+    }
+
+    function bindLink(field, action, destination) {
+      const input = document.getElementById(field);
+      const link = document.getElementById(action);
+      function update() {
+        const href = destination(input.value.trim());
+        if (href) link.href = href;
+        else link.removeAttribute('href');
+      }
+      input.addEventListener('input', update);
+      input.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && !event.isComposing && link.hasAttribute('href')) link.click();
+      });
+      update();
+    }
+
+    bindLink('query', 'search', keyword =>
+      keyword && 'https://www.hubbuy.com/en/products?keyword=' + encodeURIComponent(keyword) + '&channel=7'
+    );
+
+    const help = document.getElementById('help');
+    const instructions = help.textContent;
+    bindLink('item', 'view', value => {
+      const id = itemNumber(value);
+      if (!id) {
+        const message = value ? 'Paste a Hubbuy Xianyu item URL, a Goofish item URL or a numeric item ID.' : instructions;
+        if (help.textContent !== message) help.textContent = message;
+        return;
+      }
+      help.textContent = 'Ready to open item ' + id + ' on Fishgoo.';
+      return 'https://www.fishgoo.com/#/product?productLink=' + encodeURIComponent('https://www.goofish.com/item?id=' + id);
+    });
+  </script>
+</body>
+</html>

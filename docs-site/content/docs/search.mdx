@@ -11,9 +11,10 @@ Search sends your keyword to the same gateway endpoint the web search page uses,
 with the filters that page has: the checkbox filters from its filter panel, the
 price and age ranges, the sort orders, and the place picker.
 
-Search needs a logged-in session. Goofish refuses signed guest searches from
-datacenter addresses with `RGV587` and returns nothing useful to guests in
-general.
+To search without signing in, run `xianyu search "Alpha M65" --guest --limit 5`.
+This opens Hubbuy in a fresh Chrome or Chromium profile and prints the first
+batch in the terminal. Only signed-in searches support filters and pagination.
+See [Guest browsing](/docs/agents#guest-browsing) for item details.
 
 ```bash
 xianyu search "iphone 15" --price-to 3000 --order newest --format pretty

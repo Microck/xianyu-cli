@@ -355,8 +355,12 @@ func TestMeListingsUsesStoredUnb(t *testing.T) {
 func TestAuthStatusBeforeAndAfterLogin(t *testing.T) {
 	h := newHarness(t)
 	st := decode[map[string]any](t, h.must("", "auth", "status").stdout)
-	if st["logged_in"] != false {
+	if st["logged_in"] != false || st["session_valid"] != nil {
 		t.Fatalf("status before login = %v", st)
+	}
+	st = decode[map[string]any](t, h.must("", "auth", "status", "--check").stdout)
+	if st["session_valid"] != false || st["reason"] != "session_missing" {
+		t.Fatalf("check before login = %v", st)
 	}
 	h.login()
 	st = decode[map[string]any](t, h.must("", "auth", "status").stdout)
@@ -574,5 +578,83 @@ func TestListingsEmptyPageSucceeds(t *testing.T) {
 	// user items reads the same answer, so it takes the same path.
 	if r := h.must("", "user", "items", "2200000000001"); r.code != 0 {
 		t.Fatalf("user items exit = %d", r.code)
+	}
+}
+
+func TestSessionCheckOutcomes(t *testing.T) {
+	for _, tc := range []struct {
+		ret, reason string
+		valid       any
+	}{
+		{"FAIL_SYS_SESSION_EXPIRED", "session_expired", false},
+		{"FAIL_SYS_TOKEN_EXPIRED", "token_rejected", nil},
+		{"SUCCESS", "identity_unconfirmed", nil},
+	} {
+		t.Run(tc.reason, func(t *testing.T) {
+			h := newHarness(t)
+			h.login()
+			h.fake.mu.Lock()
+			h.fake.reply = func() (string, []string) { return tc.ret + "::private upstream text", nil }
+			h.fake.mu.Unlock()
+			st := decode[map[string]any](t, h.must("", "auth", "status", "--check").stdout)
+			valid, present := st["session_valid"]
+			if present != (tc.valid != nil) || valid != tc.valid || st["logged_in"] != (tc.valid == nil) ||
+				st["reason"] != tc.reason || st["check_error"] == nil {
+				t.Fatalf("status = %v", st)
+			}
+			r := h.run("", "--error-format", "json", "me", "show")
+			if r.code != 3 || decode[map[string]any](t, r.stderr)["reason"] != tc.reason || strings.Contains(r.stderr, "private upstream text") {
+				t.Fatalf("unexpected failure: %+v", r)
+			}
+		})
+	}
+}
+
+func TestRefreshDetectsLostSession(t *testing.T) {
+	h := newHarness(t)
+	h.login()
+	h.eng.CookieHeader = "unb=2200000000001; _m_h5_tk=synthetic_1"
+	r := h.run("", "--error-format", "json", "auth", "refresh")
+	if r.code != 3 || decode[map[string]any](t, r.stderr)["reason"] != "session_missing" {
+		t.Fatalf("refresh = %+v", r)
+	}
+	st := decode[map[string]any](t, h.must("", "auth", "status", "--check").stdout)
+	if st["session_valid"] != false || st["reason"] != "session_missing" {
+		t.Fatalf("status = %v", st)
+	}
+}
+
+func TestSessionCheckHTTPFailures(t *testing.T) {
+	for _, tc := range []struct {
+		status int
+		reason string
+	}{
+		{403, "access_denied"},
+		{502, "network"},
+	} {
+		t.Run(tc.reason, func(t *testing.T) {
+			h := newHarness(t)
+			h.login()
+			h.eng.Respond = func(string, string, []byte) (int, []byte) { return tc.status, nil }
+			st := decode[map[string]any](t, h.must("", "auth", "status", "--check").stdout)
+			if _, valid := st["session_valid"]; valid || st["logged_in"] != true || st["reason"] != tc.reason {
+				t.Fatalf("HTTP %d: status = %v", tc.status, st)
+			}
+		})
+	}
+}
+
+func TestGuestOptionsWithoutProfile(t *testing.T) {
+	h := newHarness(t)
+	for _, args := range [][]string{
+		{"search", "M65", "--guest", "--personal"},
+		{"search", "M65", "--guest", "--page", "2"},
+		{"search", "M65", "--guest", "--limit", "-1"},
+		{"item", "1105114618463", "--guest", "--seller"},
+		{"item", "invalid", "--guest"},
+	} {
+		if r := h.run("", args...); r.code != 2 || strings.Contains(r.stderr, "unknown flag") {
+			t.Fatalf("%v: %+v", args, r)
+		}
 	}
 }

@@ -148,12 +148,21 @@ either way the cookies go into the bundled [galleton](https://github.com/Microck
 
 ```bash
 xianyu auth status          # what is stored, offline
-xianyu auth status --check  # prove the session with a real call
+xianyu auth status --check  # check the account identity
 xianyu auth refresh         # rotate the mtop token now
 xianyu auth logout
 ```
 
-every command that reads goofish needs a session, search included: goofish refuses signed guest searches from datacenter addresses and returns little for guests in general.
+if a check can't tell whether the session works, it leaves out `session_valid` and reports a `reason`. [check the reason](docs/troubleshooting.md#authentication-failed-exit-3) before asking for a new qr code.
+
+to browse without signing in, install chrome or chromium and run:
+
+```bash
+xianyu search "Alpha M65" --guest --limit 5 --format pretty
+xianyu item 1105114618463 --guest
+```
+
+`--guest` sends your keyword to hubbuy or your item id to fishgoo in a temporary browser profile. search reads the first batch. filters and seller details need a signed-in profile. [how it works](docs/agents.md#guest-browsing).
 
 run several accounts side by side with profiles:
 
@@ -207,14 +216,14 @@ exit codes are stable and worth branching on:
 | 0 | success, including "nothing changed" |
 | 1 | generic failure |
 | 2 | usage: bad flags, bad id, page cap, request budget, cancelled prompt |
-| 3 | auth: no session, session rejected, or an mtop token error twice |
+| 3 | authentication failed. check `reason` before asking for a new login |
 | 4 | not found: item, seller |
 | 5 | blocked: anti-bot (`RGV587`), a slider, illegal access, a rate limit, or any request during the cooldown that follows; never retried |
 | 6 | network or timeout |
 | 7 | api changed: a known endpoint returned an unexpected shape |
 | 130 | interrupted |
 
-`--error-format json` prints one envelope on stderr with `code`, `category`, `retryable`, `message`, `http_status`, `endpoint` and `suggested_commands`, and for an api change a prefilled issue url.
+`--error-format json` prints one envelope on stderr with `code`, `category`, `retryable` and `message`. it includes `reason`, `http_status`, `endpoint` and `suggested_commands` when available, and a prefilled issue url for an api change.
 
 the full shape of a listing, and what each field comes from: [docs/output.md](docs/output.md).
 
@@ -231,7 +240,7 @@ prices in EUR at 1 CNY = 0.13879 EUR (2026-12-04)
 
 in json the converted amount is `price_converted: {amount, currency}` (and `original_price_converted` for an original price) on each row, plus one `rate: {currency, rate, date, source}` block for the response. `source` is `fresh`, `cache` or `stale_cache`.
 
-rates are the european central bank's reference rates, served keyless by [frankfurter](https://api.frankfurter.dev) over plain HTTP. it never goes through the session engine. the only other host the cli contacts is a share link's own shortener, and only when `xianyu agent` is given one. one table is cached under the state dir for 12 hours, so a day's commands cost one request. if the fetch fails and a cached table exists, the cli uses it and says so on stderr; with no cache at all the command fails rather than show a yuan price as if it were euros. amounts are rounded to the currency's own precision: two decimals, or a whole number for JPY, KRW, ISK, VND and CLP.
+rates are the european central bank's reference rates, served keyless by [frankfurter](https://api.frankfurter.dev) over plain HTTP. it never goes through the session engine. the cli also follows a share link’s shortener when `xianyu agent` is given one. one table is cached under the state dir for 12 hours, so a day's commands cost one request. if the fetch fails and a cached table exists, the cli uses it and says so on stderr; with no cache at all the command fails rather than show a yuan price as if it were euros. amounts are rounded to the currency's own precision: two decimals, or a whole number for JPY, KRW, ISK, VND and CLP.
 
 more: [docs/currency.md](docs/currency.md).
 

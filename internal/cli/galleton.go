@@ -98,7 +98,11 @@ func (m *managedAccount) CookieHeader(ctx context.Context) (string, error) {
 	if err != nil {
 		return "", m.engineError(ctx, err)
 	}
-	return headers["Cookie"], nil
+	cookie := headers["Cookie"]
+	if xianyu.CookieValue(cookie, "cookie2") == "" {
+		return "", &xianyu.Error{Kind: xianyu.KindAuth, Reason: "session_missing", Msg: "the session engine no longer has the required session cookie. Run `xianyu auth login` again"}
+	}
+	return cookie, nil
 }
 
 // Renew rotates the mtop token through the daemon's scheduler.
@@ -110,7 +114,8 @@ func (m *managedAccount) Renew(ctx context.Context) error {
 	if _, err := c.Refresh(ctx, m.id); err != nil {
 		return m.engineError(ctx, err)
 	}
-	return nil
+	_, err = m.CookieHeader(ctx)
+	return err
 }
 
 // UserID is the account's unb, recorded at login.
@@ -140,7 +145,7 @@ func (m *managedAccount) engineError(ctx context.Context, err error) error {
 		return managedError(err)
 	}
 	what := "goofish's anti-bot system blocked the session engine's token renewal"
-	e := &xianyu.Error{Kind: xianyu.KindBlocked, Status: apiErr.Status, Endpoint: "POST " + xianyu.EPUserNav.String()}
+	e := &xianyu.Error{Kind: xianyu.KindBlocked, Status: apiErr.Status, Endpoint: "POST " + xianyu.EPHomeFeed.String()}
 	retry := time.Duration(0)
 	if !apiErr.RetryAt.IsZero() {
 		retry = time.Until(apiErr.RetryAt)
@@ -194,9 +199,15 @@ func managedError(err error) error {
 		until = " until " + apiErr.RetryAt.Local().Format("2006-01-02 15:04 MST")
 	}
 	switch {
-	case apiErr.Code == "reauth_required" || apiErr.Code == "renewal_uncertain":
+	case apiErr.Code == "reauth_required":
+		e.Reason = apiErr.Code
 		e.Kind = xianyu.KindAuth
-		e.Msg = "goofish rejected the stored session or a renewal could not be confirmed. Run `xianyu auth login` again"
+		e.Msg = "the session engine requires a fresh login. Run `xianyu auth login` again"
+	case apiErr.Code == "renewal_uncertain":
+		e.Kind = xianyu.KindAuth
+		e.Reason = apiErr.Code
+		e.Msg = "the engine paused because it could not confirm renewal. Session expiry is unknown"
+		e.Suggest = []string{"xianyu auth service status"}
 	case apiErr.Code == "protocol_error":
 		e.Kind = xianyu.KindAPIChanged
 		e.Msg = fmt.Sprintf("the session engine returned HTTP %d (protocol_error): the renewal response did not match its adapter. Inspect the engine and its adapter before reconnecting", apiErr.Status)
@@ -214,7 +225,8 @@ func managedError(err error) error {
 		e.Msg = "the session engine is waiting before it contacts goofish again" + until + ". Stop running xianyu commands meanwhile"
 	case apiErr.Code == "configuration_error":
 		e.Kind = xianyu.KindAuth
-		e.Msg = "the session was imported under a different session engine configuration. Run `xianyu auth login` again"
+		e.Reason = apiErr.Code
+		e.Msg = "the session engine configuration changed. Check the profile and service configuration"
 	case apiErr.Code == "upstream_request_failed":
 		e.Msg = "the request reached goofish, or may have, but no answer came back. It was not retried, because it may have taken effect; check before running it again"
 	case apiErr.Code == "body_too_large" || apiErr.Code == "response_too_large":
@@ -222,6 +234,7 @@ func managedError(err error) error {
 		e.Msg = "the request or goofish's answer exceeds the session engine's size limit"
 	case apiErr.Status == http.StatusUnauthorized || apiErr.Status == http.StatusForbidden:
 		e.Kind = xianyu.KindAuth
+		e.Reason = "engine_access"
 		e.Msg = "the session engine rejected local access; check its api.token and the profile's origin"
 	case apiErr.Status < 500:
 		e.Kind = xianyu.KindGeneric

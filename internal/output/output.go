@@ -273,6 +273,7 @@ const (
 type Envelope struct {
 	Code              int      `json:"code"`
 	Category          string   `json:"category"`
+	Reason            string   `json:"reason,omitempty"`
 	Retryable         bool     `json:"retryable"`
 	Message           string   `json:"message"`
 	HTTPStatus        int      `json:"http_status,omitempty"`
@@ -289,12 +290,16 @@ func Classify(err error, version, command string) Envelope {
 	if errors.As(err, &we) {
 		env.Code = we.Kind.ExitCode()
 		env.Category = we.Kind.String()
+		env.Reason = we.Reason
 		env.Retryable = we.Retryable
 		env.HTTPStatus = we.Status
 		env.Endpoint = we.Endpoint
 		switch we.Kind {
 		case xianyu.KindAuth:
-			env.SuggestedCommands = []string{"xianyu auth status", "xianyu auth login"}
+			env.SuggestedCommands = []string{"xianyu auth status"}
+			if we.NeedsLogin() {
+				env.SuggestedCommands = append(env.SuggestedCommands, "xianyu auth login")
+			}
 		case xianyu.KindAPIChanged:
 			env.IssueURL = IssueURL(version, command, we)
 			env.SuggestedCommands = []string{"xianyu doctor", "rerun with --debug"}

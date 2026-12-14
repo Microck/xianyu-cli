@@ -19,7 +19,8 @@ Prints a QR code unless you pass a cookie export. Both paths are described on
 
 <Usage command="auth status" />
 
-Without `--check` the command touches nothing and works offline.
+Without `--check` the command reads stored state offline. An inconclusive
+check omits `session_valid` and reports `reason` and `check_error`.
 
 <Flags command="auth status" />
 
@@ -27,8 +28,9 @@ Without `--check` the command touches nothing and works offline.
 
 <Usage command="auth refresh" />
 
-Asks the engine to renew the mtop token now. It fails when Goofish has revoked
-the login, and then only a new `auth login` helps.
+Asks the engine to renew the mtop token now and checks that the session
+cookie remains available. See [Troubleshooting](/docs/troubleshooting)
+before requesting another login.
 
 <Flags command="auth refresh" />
 

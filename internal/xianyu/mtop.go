@@ -110,7 +110,7 @@ func (e envelope) retText() string {
 // after the gateway rotates the cookie, and classifies every other failure.
 func (c *Client) call(ctx context.Context, r request, out any) error {
 	if c.Account == nil {
-		return &Error{Kind: KindAuth, Msg: "this command needs a logged-in profile. Run `xianyu auth login`"}
+		return &Error{Kind: KindAuth, Reason: "session_missing", Msg: "this command needs a logged-in profile. Run `xianyu auth login`"}
 	}
 	endpoint := "POST " + r.endpoint.String()
 	cookie, err := c.Account.CookieHeader(ctx)
@@ -256,12 +256,13 @@ func (c *Client) retError(endpoint string, env envelope, r request) error {
 	switch {
 	case isTokenError(code):
 		e.Kind = KindAuth
-		e.Msg = "goofish rejected the session's mtop token twice in a row. Run `xianyu auth refresh`, and if that fails `xianyu auth login` again"
+		e.Reason = "token_rejected"
+		e.Msg = "goofish rejected the mtop token twice. Check the token with `xianyu auth refresh`"
 		e.Suggest = []string{"xianyu auth refresh", "xianyu auth status --check"}
 	case code == "FAIL_SYS_SESSION_EXPIRED":
 		e.Kind = KindAuth
+		e.Reason = "session_expired"
 		e.Msg = "goofish rejected the stored session. Run `xianyu auth login` again"
-		e.Suggest = []string{"xianyu auth status", "xianyu auth login"}
 	case code == "RGV587_ERROR":
 		c.recordCooldown(endpoint, "goofish's anti-bot system refused the request (RGV587)")
 		e.Kind = KindBlocked
@@ -327,7 +328,8 @@ func (c *Client) statusError(endpoint string, resp response) error {
 		e.Msg = "goofish has nothing at " + endpoint
 	case resp.status == http.StatusUnauthorized || resp.status == http.StatusForbidden:
 		e.Kind = KindAuth
-		e.Msg = "goofish refused the session (HTTP " + fmt.Sprint(resp.status) + "). Run `xianyu auth login` again"
+		e.Reason = "access_denied"
+		e.Msg = fmt.Sprintf("goofish refused access (HTTP %d). Session expiry is unconfirmed", resp.status)
 	case resp.status >= 500:
 		e.Kind = KindNetwork
 		e.Retryable = true

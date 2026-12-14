@@ -54,8 +54,10 @@ func TestAgentListsEveryAgent(t *testing.T) {
 	if _, ok := byAgent["hoobuy"]; ok {
 		t.Error("hoobuy has no xianyu path and must not be listed")
 	}
-	if byAgent["acbuy"].note != "" {
-		t.Errorf("acbuy is confirmed but carries note %q", byAgent["acbuy"].note)
+	for _, name := range []string{"acbuy", "fishgoo"} {
+		if row, ok := byAgent[name]; !ok || row.note != "" {
+			t.Errorf("expected a confirmed %s link, got %+v", name, row)
+		}
 	}
 }
 

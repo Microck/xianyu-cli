@@ -4,7 +4,11 @@ The interface is noun-verb: `xianyu [global flags] <noun> [<verb>] [args]
 [flags]`. A noun with no verb prints its help and exits `0`. An unknown verb is
 exit `2` with a suggestion.
 
-Every command that reads goofish needs a logged-in session, search included.
+Use `xianyu search "Alpha M65" --guest --limit 5` to search through Hubbuy
+without a profile. Pass a result id to `xianyu item ID --guest` for the
+public listing on Fishgoo. Both commands need Chrome or Chromium installed.
+Guest search supports the first batch only. Omit filters and `--seller`.
+For manual browsing without a profile, see [guest browsing](agents.md#guest-browsing).
 
 The exhaustive flag table, the exit codes and the output contract live in
 [cli-spec.md](cli-spec.md). This page is the guided tour.
@@ -136,8 +140,9 @@ xianyu auth service      run | enable | disable | status | stop
 | `--service` / `--no-service` | enable background renewal after the login, or skip it, without asking |
 
 `--cookies` and `--cookies-stdin` are exclusive, as are `--service` and
-`--no-service`. `auth status --check` asks the engine and goofish and proves the
-session; without it, the command touches nothing. `auth logout` never prompts,
+`--no-service`. `auth status --check` checks the account identity. An
+inconclusive check omits `session_valid` and reports `check_error` and `reason`.
+Without `--check`, status reads local metadata. `auth logout` never prompts,
 so its `--yes` is only for symmetry.
 
 The QR flow, the export formats and the session engine:

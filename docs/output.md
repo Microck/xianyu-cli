@@ -115,7 +115,7 @@ report is one click and needs no argument values, which the CLI never includes.
 | `0` | success, including nothing to report |
 | `1` | generic failure |
 | `2` | usage: bad flags, bad id, page cap, request budget, cancelled prompt |
-| `3` | auth: no session, rejected session, or an mtop token error twice |
+| `3` | authentication failed. Read [`reason`](troubleshooting.md#authentication-failed-exit-3) before requesting a new login |
 | `4` | not found: item, seller |
 | `5` | blocked: any risk-control refusal, or any request during the cooldown |
 | `6` | network or timeout |

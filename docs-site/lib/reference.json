@@ -39,6 +39,13 @@
         "default": ""
       },
       {
+        "flag": "--guest",
+        "short": "",
+        "type": "",
+        "description": "search Hubbuy without a profile (requires Chrome or Chromium)",
+        "default": ""
+      },
+      {
         "flag": "--limit",
         "short": "",
         "type": "int",
@@ -119,6 +126,13 @@
         "short": "",
         "type": "strings",
         "description": "add these agents' buy links (repeatable or comma separated; default the config's default_agent)",
+        "default": ""
+      },
+      {
+        "flag": "--guest",
+        "short": "",
+        "type": "",
+        "description": "read the public title, price and photos from Fishgoo (requires Chrome or Chromium)",
         "default": ""
       },
       {
