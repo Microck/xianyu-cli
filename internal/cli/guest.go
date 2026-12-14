@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"net/url"
+	"os/exec"
 	"strconv"
 	"strings"
 	"time"
@@ -84,8 +85,13 @@ func (c guestCard) item() (xianyu.Item, error) {
 func readGuest(ctx context.Context, address, extract string, limit int) (xianyu.SearchPage, error) {
 	ctx, cancel := context.WithTimeout(ctx, 90*time.Second)
 	defer cancel()
-	// NewContext starts a browser with a disposable user data directory.
-	ctx, closeBrowser := chromedp.NewContext(ctx)
+	// Some Linux images ship a Chromium launcher without the browser.
+	// Prefer installed Chrome over that launcher when both are on PATH.
+	var opts []chromedp.ExecAllocatorOption
+	if chrome, err := exec.LookPath("google-chrome"); err == nil {
+		opts = append(opts, chromedp.ExecPath(chrome))
+	}
+	ctx, closeBrowser := chromedp.NewContext(ctx, chromedp.WithAllocatorOptions(opts...))
 	defer closeBrowser()
 	if err := chromedp.Do(ctx, chromedp.Navigate(address)); err != nil {
 		return xianyu.SearchPage{}, &xianyu.Error{Kind: xianyu.KindNetwork, Msg: "could not open the guest page. Check Chrome or Chromium and your connection"}
