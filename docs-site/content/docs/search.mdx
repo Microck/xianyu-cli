@@ -11,9 +11,9 @@ Search sends your keyword to the same gateway endpoint the web search page uses,
 with the filters that page has: the checkbox filters from its filter panel, the
 price and age ranges, the sort orders, and the place picker.
 
-Search needs a logged-in session. Goofish refuses signed guest searches from
-datacenter addresses with `RGV587` and returns nothing useful to guests in
-general.
+The CLI needs a logged-in session. To browse without a profile, use the
+[guest browser](/guest-browse.html). It opens Hubbuy for search and Fishgoo
+for item details. See [Guest browsing](/docs/agents#guest-browsing).
 
 ```bash
 xianyu search "iphone 15" --price-to 3000 --order newest --format pretty

@@ -59,6 +59,7 @@ type Error struct {
 	Kind     Kind
 	Status   int
 	Ret      string
+	Reason   string // Stable classification. Never copy raw gateway text here.
 	Endpoint string
 	Body     string
 	Msg      string
@@ -66,6 +67,14 @@ type Error struct {
 	Retryable bool
 	// Suggest replaces the default next steps printed under the error.
 	Suggest []string
+}
+
+func (e *Error) NeedsLogin() bool {
+	switch e.Reason {
+	case "session_expired", "session_missing", "reauth_required":
+		return true
+	}
+	return false
 }
 
 func (e *Error) Error() string { return e.Msg }

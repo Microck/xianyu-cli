@@ -48,12 +48,23 @@ cooldown refusal prints nothing, because there is no result).
 | 0 | success, including nothing to report |
 | 1 | generic failure |
 | 2 | usage: bad flags, bad id, page or request cap, cancelled prompt |
-| 3 | auth: no session, rejected session, or an mtop token error twice |
+| 3 | authentication failed. Read `reason` before requesting a new login |
 | 4 | not found: item, user |
 | 5 | blocked: any risk-control refusal, or any request during the cooldown |
 | 6 | network or timeout |
 | 7 | API changed: known endpoint, unexpected shape |
 | 130 | interrupted |
+
+Authentication errors include a stable `reason` in JSON when known. Only
+`session_expired`, `reauth_required` and `session_missing` call for a fresh login.
+`token_rejected`, `renewal_uncertain`, `configuration_error`, `engine_access`,
+`access_denied` and `identity_unconfirmed` do not establish expiry.
+
+`auth status --check` reports `session_valid` as true on success and false for
+a rejected or missing session. An inconclusive check omits `session_valid`
+and returns `check_error` and a `reason`. Blocks still exit 5. Offline status
+reports stored state only. Refresh verifies the required session cookie remains
+available after renewal.
 
 ## Command flags
 
@@ -68,6 +79,15 @@ cooldown refusal prints nothing, because there is no result).
 | `auth logout`, `profile remove`, `cooldown clear` | `--yes` |
 | `config set` | five keys (`default_profile`, `request_interval`, `proxy`, `currency`, `default_agent`); validated before writing: interval floor 350ms, proxy without credentials, a three-letter currency code, an agent that has a Xianyu link, known keys only. Values are strings, so a profile named `true` stays a name |
 | `agent` | `--agent NAME[,NAME...]` (repeatable; default every agent, else `default_agent`), `--reverse`. No session, no mtop call; a short link costs one plain HTTP follow with no cookie |
+
+## Guest browsing
+
+`search` and `item` require a profile. The [guest browser](../docs-site/public/guest-browse.html)
+is a separate HTML page. It opens Hubbuy's Xianyu search in the browser.
+Given a Hubbuy Xianyu item URL, a Goofish item URL or a numeric id, it builds
+the same Fishgoo link as `xianyu agent ID --agent fishgoo`. Only the item id
+goes into the canonical Goofish URL. Neither the CLI nor the session engine
+contacts either shopping site.
 
 ## Listing fields
 
@@ -146,7 +166,7 @@ underscore. `XIANYU_BASE_URL` moves the gateway for tests only.
 
 | command | mtop api | notes |
 |---|---|---|
-| the session engine before each rotation, `doctor`'s gateway check | `mtop.taobao.idlehome.home.webpc.feed` | goofish's guest-safe home feed, the only call that rotates `_m_h5_tk` without replacing `cookie2` |
+| the session engine before each rotation, `doctor`'s gateway check | `mtop.taobao.idlehome.home.webpc.feed` | guest-safe home feed for token rotation. JSON Blocks during renewal trigger the same cooldown as foreground Blocks |
 | `search` | `mtop.taobao.idlemtopsearch.pc.search` | one page per call; `--pages` bounds it at 5 |
 | `item` | `mtop.taobao.idle.pc.detail` | the only answer with the numeric `userId` |
 | `user show`, `me show` | `mtop.idle.web.user.page.head` | the profile header; `me show` proves the answer names the session's own id, so it doubles as the session check |

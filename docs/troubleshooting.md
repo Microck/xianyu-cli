@@ -19,19 +19,16 @@ xianyu profile list
 xianyu auth login --profile alt
 ```
 
-## The session was rejected (exit 3)
+## Authentication failed (exit 3)
 
-goofish refused the stored cookies. Try a renewal first, then a fresh login:
+Use `--error-format json` and read `reason`. Run `xianyu auth login` for
+`session_expired`, `reauth_required` or `session_missing` after checking the
+selected profile. For `token_rejected`, the CLI already retried once.
+Use `xianyu auth refresh` to request a new mtop token.
 
-```bash
-xianyu auth refresh
-xianyu auth login
-```
-
-`FAIL_SYS_SESSION_EXPIRED` means the login is gone and only a new `auth login`
-helps. An mtop token error (`FAIL_SYS_TOKEN_EMPTY`, `FAIL_SYS_TOKEN_EXPIRED`)
-gets exactly one transparent retry before it is exit `3`, so seeing the code at
-all means the retry also failed.
+For `renewal_uncertain`, `engine_access` or `configuration_error`, check
+`xianyu auth service status` and the service configuration. A failed
+identity check or an HTTP refusal alone cannot establish expiry.
 
 ## Blocked (exit 5)
 

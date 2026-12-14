@@ -13,7 +13,7 @@ import (
 // just to look the id up again.
 func (c *Client) Me(ctx context.Context) (*Seller, error) {
 	if c.Account == nil {
-		return nil, &Error{Kind: KindAuth, Msg: "this command needs a logged-in profile. Run `xianyu auth login`"}
+		return nil, &Error{Kind: KindAuth, Reason: "session_missing", Msg: "this command needs a logged-in profile. Run `xianyu auth login`"}
 	}
 	cookie, err := c.Account.CookieHeader(ctx)
 	if err != nil {
@@ -24,7 +24,7 @@ func (c *Client) Me(ctx context.Context) (*Seller, error) {
 		unb = CookieValue(cookie, "unb")
 	}
 	if unb == "" {
-		return nil, &Error{Kind: KindAuth, Msg: "the session has no user id (`unb` cookie). Run `xianyu auth login` again"}
+		return nil, &Error{Kind: KindAuth, Reason: "session_missing", Msg: "the session has no user id (`unb` cookie). Run `xianyu auth login` again"}
 	}
 	var raw headResponse
 	payload := `{"userId":` + quote(unb) + `}`
@@ -37,7 +37,7 @@ func (c *Client) Me(ctx context.Context) (*Seller, error) {
 	// fallback can manufacture one.
 	s := raw.parse()
 	if s.ID != unb {
-		return nil, &Error{Kind: KindAuth, Endpoint: "POST " + EPUserHead.String(), Msg: "goofish answered the account check without the session's own id. Run `xianyu auth login` again"}
+		return nil, &Error{Kind: KindAuth, Reason: "identity_unconfirmed", Endpoint: "POST " + EPUserHead.String(), Msg: "goofish answered the account check without the session's own id"}
 	}
 	if s.Nick == "" {
 		s.Nick = CookieValue(cookie, "tracknick")

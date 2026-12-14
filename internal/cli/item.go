@@ -402,7 +402,7 @@ func (a *App) meCmd() *cobra.Command {
 			// public profile round trip just to recover it.
 			unb := a.Account.UserID()
 			if unb == "" {
-				return &xianyu.Error{Kind: xianyu.KindAuth, Msg: "the session has no user id (`unb` cookie). Run `xianyu auth login` again"}
+				return &xianyu.Error{Kind: xianyu.KindAuth, Reason: "session_missing", Msg: "the session has no user id (`unb` cookie). Run `xianyu auth login` again"}
 			}
 			s, err := a.Client.SellerItems(cmd.Context(), unb, listingPages.page, listingPages.limit)
 			if err != nil {

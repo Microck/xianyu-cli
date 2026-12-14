@@ -2,13 +2,14 @@ package xianyu
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 )
 
 // TestAdapterShape pins the fields that are easy to get wrong and silent when
-// they are: an unprotected cookie2 is deleted by the renewal's own answer, a
+// they are: ordinary replies must not replace protected cookies, a
 // require_set_cookie makes every renewal a protocol error, and a browser User
 // Agent makes Goofish set a Partitioned cookie that Galleton 0.1.x fails on.
 func TestAdapterShape(t *testing.T) {
@@ -27,6 +28,7 @@ func TestAdapterShape(t *testing.T) {
 			Body             map[string]string `json:"body"`
 			Response         map[string]any    `json:"response"`
 			CookieDomain     string            `json:"cookie_domain"`
+			BlockSignatures  []blockSignature  `json:"block_signatures"`
 			ProtectedCookies []string          `json:"protected_cookies"`
 			MinIntervalMS    int               `json:"min_interval_ms"`
 			KeepAlive        bool              `json:"keep_alive"`
@@ -51,7 +53,14 @@ func TestAdapterShape(t *testing.T) {
 			found = found || c == want
 		}
 		if !found {
-			t.Errorf("%s must be protected: a renewal otherwise deletes or overwrites it", want)
+			t.Errorf("%s must be protected: ordinary replies could otherwise overwrite it", want)
+		}
+	}
+	for _, code := range []string{"RGV587_ERROR", "FAIL_SYS_USER_VALIDATE", "FAIL_SYS_ILLEGAL_ACCESS", "FAIL_SYS_TRAFFIC_LIMIT"} {
+		if !slices.ContainsFunc(p.BlockSignatures, func(sig blockSignature) bool {
+			return sig.BodyContains == code && slices.Contains(sig.Status, 200) && slices.Contains(sig.Status, 403)
+		}) {
+			t.Errorf("renewal must stop on %s", code)
 		}
 	}
 	if len(p.Response) != 0 {

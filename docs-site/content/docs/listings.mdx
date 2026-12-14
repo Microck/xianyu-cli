@@ -95,9 +95,8 @@ xianyu me listings [--page N] [--limit N]
 xianyu me favorites [--page N] [--limit N]
 ```
 
-`me show` reads the profile header and checks that the answer names the
-session's own id. That check is what makes it a proof that the session still
-works, so it doubles as `auth status --check`.
+`me show` and `auth status --check` both check that the profile header names
+the session's own id. A missing or mismatched id leaves the check inconclusive.
 
 <Flags command="me listings" />
 

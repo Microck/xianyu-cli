@@ -72,6 +72,10 @@ var Agents = []Agent{
 		Template: "https://www.oopbuy.com/product/xianyu/{id}",
 	},
 	{
+		ID: "fishgoo", Name: "Fishgoo", Site: "https://www.fishgoo.com",
+		Template: "https://www.fishgoo.com/#/product?productLink={url}",
+	},
+	{
 		ID: "superbuy", Name: "Superbuy", Site: "https://www.superbuy.com",
 		Template: "https://www.superbuy.com/en/page/buy/?from=search-input&url={url}",
 		Note:     "unverified: Superbuy did not confirm the link for a Xianyu item",
@@ -99,11 +103,6 @@ var Agents = []Agent{
 	{
 		ID: "lolobuy", Name: "LoloBuy", Site: "https://www.lolobuy.com",
 		Template: "https://www.lolobuy.com/productDetail/0?url={url}",
-		Note:     "unverified: the page loads the same for any URL, so the link is untested",
-	},
-	{
-		ID: "fishgoo", Name: "Fishgoo", Site: "https://www.fishgoo.com",
-		Template: "https://www.fishgoo.com/#/product?productLink={url}",
 		Note:     "unverified: the page loads the same for any URL, so the link is untested",
 	},
 	{

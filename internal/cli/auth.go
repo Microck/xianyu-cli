@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bufio"
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -155,13 +156,18 @@ func (a *App) authStatusCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "status",
 		Short: "Show the active profile's session",
-		Long: `Show the active profile's session as stored locally, without contacting
-anything. --check also asks the session engine for its state and reads the
-account from goofish, which proves the session still works.`,
+		Long: `Show the active profile's stored session offline. With --check, ask the
+session engine for its state and check the account identity with goofish.
+An inconclusive check leaves session_valid unset.`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if !check || a.Account == nil {
-				return a.Printer.Print(a.currentStatus())
+				st := a.currentStatus()
+				if check {
+					st.Valid = new(bool)
+					st.Reason = "session_missing"
+				}
+				return a.Printer.Print(st)
 			}
 			_, err := a.Client.Me(cmd.Context())
 			var ve *xianyu.Error
@@ -171,13 +177,16 @@ account from goofish, which proves the session still works.`,
 			valid := err == nil
 			meta, merr := a.Account.status(cmd.Context())
 			st := a.currentStatus()
-			st.Valid = &valid
-			st.LoggedIn = valid
-			if err != nil {
+			if valid || (ve != nil && ve.NeedsLogin()) {
+				st.Valid = &valid
+				st.LoggedIn = valid
+			}
+			if ve != nil {
+				st.Reason = cmp.Or(ve.Reason, ve.Kind.String())
+				st.CheckError = ve.Msg
+			} else if err != nil {
+				st.Reason = "check_failed"
 				st.CheckError = "the authenticated session check could not be completed"
-				if errors.As(err, &ve) {
-					st.CheckError = ve.Msg
-				}
 			}
 			if merr == nil {
 				st.Engine = engineStateOf(meta)
@@ -194,6 +203,7 @@ type authStatus struct {
 	Profile       string           `json:"profile"`
 	LoggedIn      bool             `json:"logged_in"`
 	SessionStored bool             `json:"session_stored"`
+	Reason        string           `json:"reason,omitempty"`
 	CheckError    string           `json:"check_error,omitempty"`
 	Account       string           `json:"account,omitempty"`
 	UserID        string           `json:"user_id,omitempty"`
@@ -221,14 +231,12 @@ func engineStateOf(m galleton.Metadata) *engineState {
 func (s authStatus) Pretty(w io.Writer, color bool) {
 	rows := [][]string{{"profile", s.Profile}}
 	switch {
-	case !s.LoggedIn && s.SessionStored:
+	case s.CheckError != "":
 		rows = append(rows, []string{"session", "stored, but the authenticated check did not succeed"})
 		if s.Engine != nil {
 			rows = append(rows, []string{"engine", s.Engine.Status})
 		}
-		if s.CheckError != "" {
-			rows = append(rows, []string{"check error", s.CheckError})
-		}
+		rows = append(rows, []string{"check error", s.CheckError})
 	case !s.LoggedIn:
 		rows = append(rows, []string{"session", "none (run `xianyu auth login`)"})
 	default:
@@ -284,10 +292,8 @@ func (a *App) authRefreshCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:   "refresh",
 		Short: "Rotate the mtop token now",
-		Long: `Ask the session engine to renew the session now. It renews on its own
-before the token expires; this is for checking that the stored session still
-works, and for recovering from a stale ` + "`_m_h5_tk`" + `. It fails when goofish
-has revoked the login, and then only a new "xianyu auth login" helps.`,
+		Long: `Ask the session engine to rotate a stale mtop token now. A successful
+renewal does not prove that the account is still signed in.`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := a.requireSession(); err != nil {

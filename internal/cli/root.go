@@ -293,7 +293,7 @@ func (a *App) requireSession() error {
 	if a.Account != nil {
 		return nil
 	}
-	return &xianyu.Error{Kind: xianyu.KindAuth, Msg: fmt.Sprintf("profile %q has no session. Run `xianyu auth login`", a.Profile)}
+	return &xianyu.Error{Kind: xianyu.KindAuth, Reason: "session_missing", Msg: fmt.Sprintf("profile %q has no session. Run `xianyu auth login`", a.Profile)}
 }
 
 // confirm asks a yes/no question when interactive. Non-interactive callers

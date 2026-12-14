@@ -11,7 +11,7 @@ stdout, so a script reads stdout and checks `$?` independently.
 | `0` | Success, including "nothing to report" | - |
 | `1` | Generic failure | Maybe |
 | `2` | Usage: bad flags, bad id, a page or `--pages` over the cap, a command past its 40-request budget, a cancelled prompt | No, fix the command |
-| `3` | Auth: no session, session rejected, or an mtop token error twice | No, log in again |
+| `3` | Authentication failed | Check `reason` first |
 | `4` | Not found: item or seller | No |
 | `5` | Blocked by Goofish's risk layer, or refused during the cooldown that follows | No. Wait out the cooldown, see [Staying unblocked](/docs/staying-unblocked) |
 | `6` | Network or timeout, including an unreachable proxy | Yes |
@@ -20,12 +20,9 @@ stdout, so a script reads stdout and checks `$?` independently.
 
 ## Using them
 
-```bash
-if ! xianyu auth refresh; then
-  echo "session expired" >&2
-  exit 1
-fi
-```
+For exit `3`, use `--error-format json` and inspect `reason` on stderr.
+Only `session_missing`, `session_expired` and `reauth_required` call for a
+fresh login. See [Troubleshooting](/docs/troubleshooting) for other causes.
 
 Retry the network and stop on the rest. Never retry a `5`: the CLI has already
 paused every request to Goofish for hours, and a retry would fail at once.

@@ -153,10 +153,21 @@ func TestClassifyMapsKindsToExitCodes(t *testing.T) {
 }
 
 func TestClassifySuggestsAuthCommands(t *testing.T) {
-	env := Classify(&xianyu.Error{Kind: xianyu.KindAuth, Msg: "x"}, "1.0.0", "xianyu me show")
-	joined := strings.Join(env.SuggestedCommands, " ")
-	if !strings.Contains(joined, "auth login") {
-		t.Errorf("suggestions = %v", env.SuggestedCommands)
+	for _, tc := range []struct {
+		reason string
+		login  bool
+	}{
+		{"session_expired", true},
+		{"session_missing", true},
+		{"reauth_required", true},
+		{"access_denied", false},
+		{"", false},
+	} {
+		env := Classify(&xianyu.Error{Kind: xianyu.KindAuth, Reason: tc.reason}, "1.0.0", "xianyu me show")
+		joined := strings.Join(env.SuggestedCommands, " ")
+		if !strings.Contains(joined, "auth status") || strings.Contains(joined, "auth login") != tc.login {
+			t.Errorf("reason %q: suggestions = %v", tc.reason, env.SuggestedCommands)
+		}
 	}
 }
 
