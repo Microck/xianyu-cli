@@ -152,6 +152,7 @@ func (v itemView) Pretty(w io.Writer, color bool) {
 func (a *App) itemCmd() *cobra.Command {
 	var (
 		seller bool
+		guest  bool
 		agents []string
 	)
 	cmd := &cobra.Command{
@@ -175,14 +176,24 @@ is the only command that returns the numeric seller_id that "user show" and
 "user items" take.`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if err := a.requireSession(); err != nil {
-				return err
+			if !guest {
+				if err := a.requireSession(); err != nil {
+					return err
+				}
+			} else if seller {
+				return output.Usagef("--seller requires a signed-in profile")
 			}
 			id, err := itemID(args[0])
 			if err != nil {
 				return err
 			}
-			it, s, err := a.Client.Item(cmd.Context(), id)
+			var it xianyu.Item
+			var s *xianyu.Seller
+			if guest {
+				it, err = guestItem(cmd.Context(), id)
+			} else {
+				it, s, err = a.Client.Item(cmd.Context(), id)
+			}
 			if err != nil {
 				return err
 			}
@@ -214,6 +225,7 @@ is the only command that returns the numeric seller_id that "user show" and
 			return a.Printer.Print(itemView{Item: it, Seller: s, AgentLinks: links, Rate: rate})
 		},
 	}
+	cmd.Flags().BoolVar(&guest, "guest", false, "read the public title, price and photos from Fishgoo (requires Chrome or Chromium)")
 	cmd.Flags().BoolVar(&seller, "seller", false, "show the seller block in pretty output")
 	cmd.Flags().StringSliceVar(&agents, "agent", nil, "add these agents' buy links (repeatable or comma separated; default the config's default_agent)")
 	_ = cmd.RegisterFlagCompletionFunc("agent", cobra.FixedCompletions(agent.IDs(), cobra.ShellCompDirectiveNoFileComp))

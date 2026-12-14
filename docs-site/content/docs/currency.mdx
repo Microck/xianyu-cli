@@ -58,8 +58,7 @@ The European Central Bank's daily reference rates, served keyless by
 [Frankfurter](https://api.frankfurter.dev) at
 `https://api.frankfurter.dev/v1/latest?base=CNY`.
 
-Frankfurter is one of two hosts the CLI contacts that is not Goofish. It gets
-its own HTTP client: it never goes through the session engine, is never sent a
+Frankfurter has its own HTTP client. It never goes through the session engine, is never sent a
 Goofish cookie, is never paced by the Goofish gate, and does not count against
 the per-command request budget.
 

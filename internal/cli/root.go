@@ -121,7 +121,9 @@ func (a *App) rootCmd() *cobra.Command {
 	root := &cobra.Command{
 		Use:   "xianyu",
 		Short: "Search and inspect Xianyu (Goofish) listings from the terminal",
-		Long: `Search and inspect Xianyu (Goofish) listings from the terminal, with your own account.
+		Long: `Search and inspect Xianyu (Goofish) listings from the terminal.
+Use --guest on search and item to browse without an account through Hubbuy
+and Fishgoo. Guest mode needs Chrome or Chromium.
 
 Output is JSON by default so every command pipes into jq. Use --format pretty
 for humans. Errors go to stderr; exit codes are documented in docs/cli-spec.md.
@@ -197,10 +199,6 @@ func (a *App) setup(cmd *cobra.Command) error {
 	// is the command that repairs it, and it must run before any command that
 	// would refuse. Every command that talks to goofish fails at the gate.
 	a.Cfg, a.cfgErr = config.Load(a.Paths.ConfigFile)
-	a.Creds, err = config.LoadCredentials(a.Paths.CredentialsFile)
-	if err != nil {
-		return err
-	}
 	a.Profile = config.ResolveProfile(a.flagProfile, a.Cfg)
 	// The currency is validated here, before any request: a typo must be a
 	// usage error, not something discovered after a search has been sent.
@@ -208,6 +206,13 @@ func (a *App) setup(cmd *cobra.Command) error {
 		return err
 	}
 
+	if guest, _ := cmd.Flags().GetBool("guest"); guest {
+		return nil
+	}
+	a.Creds, err = config.LoadCredentials(a.Paths.CredentialsFile)
+	if err != nil {
+		return err
+	}
 	a.Client = xianyu.New()
 	if a.flagDebug {
 		a.Client.Debug = a.Stderr

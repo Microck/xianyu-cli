@@ -4,7 +4,10 @@ The interface is noun-verb: `xianyu [global flags] <noun> [<verb>] [args]
 [flags]`. A noun with no verb prints its help and exits `0`. An unknown verb is
 exit `2` with a suggestion.
 
-Every command that reads goofish needs a logged-in session, search included.
+Use `xianyu search "Alpha M65" --guest --limit 5` to search through Hubbuy
+without a profile. Pass a result id to `xianyu item ID --guest` for the
+public listing on Fishgoo. Both commands need Chrome or Chromium installed.
+Guest search supports the first batch only. Omit filters and `--seller`.
 For manual browsing without a profile, see [guest browsing](agents.md#guest-browsing).
 
 The exhaustive flag table, the exit codes and the output contract live in

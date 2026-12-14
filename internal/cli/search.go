@@ -256,6 +256,7 @@ func specCell(it xianyu.Item) string {
 
 func (a *App) searchCmd() *cobra.Command {
 	var f searchFlags
+	var guest bool
 	cmd := &cobra.Command{
 		Use:   "search [text...]",
 		Short: "Search goofish listings",
@@ -269,9 +270,8 @@ publishDays, --region to the place picker (extraFilterValue), and --order to
 the sort field (newest is create/desc, the price orders are price/asc and
 price/desc, price_drop is reduce/desc, credit is credit/credit_desc).
 
-A search needs a logged-in session: goofish refuses signed guest searches with
-RGV587 from datacenter addresses and returns nothing useful for guests in
-general.
+Use --guest to search Hubbuy's public Xianyu listings in a fresh Chrome or
+Chromium profile. Guest search supports --limit on the first batch only.
 
 Each row is what the search page shows, not the detail page: condition, brand,
 model and storage come from its badges, uploaded is the publish age, dropped_at
@@ -289,12 +289,22 @@ Examples:
   xianyu search 手机 --new --appraised --curated --order credit`,
 		Args: cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			if err := a.requireSession(); err != nil {
-				return err
+			if !guest {
+				if err := a.requireSession(); err != nil {
+					return err
+				}
 			}
 			q, err := f.toQuery(strings.Join(args, " "))
 			if err != nil {
 				return err
+			}
+			if guest {
+				page, err := guestSearch(cmd.Context(), q, f)
+				if err != nil {
+					return err
+				}
+				page.Query = q.Keyword
+				return a.printSearch(cmd, page)
 			}
 			var items []xianyu.Item
 			// The result set is described by the first page: its total match
@@ -324,16 +334,21 @@ Examples:
 				items = items[:f.limit]
 			}
 			page0 := xianyu.SearchPage{Items: items, Page: first, Total: total, PerPage: q.PerPage, NextPage: nextPage, Query: q.Keyword}
-			if err := a.convertItems(cmd.Context(), page0.Items); err != nil {
-				return err
-			}
-			rate, err := a.rate(cmd.Context())
-			if err != nil {
-				return err
-			}
-			return a.Printer.Print(itemsView{SearchPage: page0, Rate: rate})
+			return a.printSearch(cmd, page0)
 		},
 	}
+	cmd.Flags().BoolVar(&guest, "guest", false, "search Hubbuy without a profile (requires Chrome or Chromium)")
 	a.bindSearchFlags(cmd, &f)
 	return cmd
+}
+
+func (a *App) printSearch(cmd *cobra.Command, page0 xianyu.SearchPage) error {
+	if err := a.convertItems(cmd.Context(), page0.Items); err != nil {
+		return err
+	}
+	rate, err := a.rate(cmd.Context())
+	if err != nil {
+		return err
+	}
+	return a.Printer.Print(itemsView{SearchPage: page0, Rate: rate})
 }

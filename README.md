@@ -155,7 +155,14 @@ xianyu auth logout
 
 if a check can't tell whether the session works, it leaves out `session_valid` and reports a `reason`. [check the reason](docs/troubleshooting.md#authentication-failed-exit-3) before asking for a new qr code.
 
-every command that reads goofish needs a session, search included. to browse without signing in, open the [guest browser](https://xianyu.micr.dev/guest-browse.html). it uses hubbuy for search and fishgoo for item details. [how it works](docs/agents.md#guest-browsing).
+to browse without signing in, install chrome or chromium and run:
+
+```bash
+xianyu search "Alpha M65" --guest --limit 5 --format pretty
+xianyu item 1105114618463 --guest
+```
+
+`--guest` sends your keyword to hubbuy or your item id to fishgoo in a temporary browser profile. search reads the first batch. filters and seller details need a signed-in profile. [how it works](docs/agents.md#guest-browsing).
 
 run several accounts side by side with profiles:
 
@@ -233,7 +240,7 @@ prices in EUR at 1 CNY = 0.13879 EUR (2026-12-04)
 
 in json the converted amount is `price_converted: {amount, currency}` (and `original_price_converted` for an original price) on each row, plus one `rate: {currency, rate, date, source}` block for the response. `source` is `fresh`, `cache` or `stale_cache`.
 
-rates are the european central bank's reference rates, served keyless by [frankfurter](https://api.frankfurter.dev) over plain HTTP. it never goes through the session engine. the only other host the cli contacts is a share link's own shortener, and only when `xianyu agent` is given one. one table is cached under the state dir for 12 hours, so a day's commands cost one request. if the fetch fails and a cached table exists, the cli uses it and says so on stderr; with no cache at all the command fails rather than show a yuan price as if it were euros. amounts are rounded to the currency's own precision: two decimals, or a whole number for JPY, KRW, ISK, VND and CLP.
+rates are the european central bank's reference rates, served keyless by [frankfurter](https://api.frankfurter.dev) over plain HTTP. it never goes through the session engine. the cli also follows a share link’s shortener when `xianyu agent` is given one. one table is cached under the state dir for 12 hours, so a day's commands cost one request. if the fetch fails and a cached table exists, the cli uses it and says so on stderr; with no cache at all the command fails rather than show a yuan price as if it were euros. amounts are rounded to the currency's own precision: two decimals, or a whole number for JPY, KRW, ISK, VND and CLP.
 
 more: [docs/currency.md](docs/currency.md).
 

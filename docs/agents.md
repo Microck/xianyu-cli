@@ -9,6 +9,19 @@ from a machine that has never signed in.
 
 ## Guest browsing
 
+```bash
+xianyu search "Alpha M65" --guest --limit 5 --format pretty
+xianyu item 1105114618463 --guest
+```
+
+The CLI starts Chrome or Chromium with a fresh temporary profile. Search
+reads the first batch of Xianyu cards on Hubbuy, including the item id from
+each card's destination. Pass that id to `item --guest` to read the title,
+price and available photos on Fishgoo. A price of zero means unknown.
+The sites can translate titles and take up to a minute to show results.
+
+### Manual browsing
+
 Open the [guest browser](https://xianyu.micr.dev/guest-browse.html) or open
 [`guest-browse.html`](../docs-site/public/guest-browse.html) from a checkout.
 Search on Hubbuy, click a Xianyu result and copy the new tab's address.

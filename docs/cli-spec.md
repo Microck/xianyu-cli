@@ -70,8 +70,8 @@ available after renewal.
 
 | command | flags |
 |---|---|
-| `search` | `--price-from`, `--price-to` (yuan), `--order relevance\|newest\|price_low_to_high\|price_high_to_low\|price_drop\|credit`, one flag per checkbox filter (`--personal`, `--appraised`, `--free-shipping`, `--good-shop`, `--new`, `--curated`, `--resell`), `--days`, `--region PROVINCE[/CITY[/AREA]]`, `--page` (from 1), `--pages` (1..5), `--limit` |
-| `item` | `--seller` (pretty only), `--agent NAME[,NAME...]` (adds `agent_links`; default the config's `default_agent`; no request) |
+| `search` | `--guest`, `--price-from`, `--price-to` (yuan), `--order relevance\|newest\|price_low_to_high\|price_high_to_low\|price_drop\|credit`, one flag per checkbox filter (`--personal`, `--appraised`, `--free-shipping`, `--good-shop`, `--new`, `--curated`, `--resell`), `--days`, `--region PROVINCE[/CITY[/AREA]]`, `--page` (from 1), `--pages` (1..5), `--limit` |
+| `item` | `--guest`, `--seller` (pretty only), `--agent NAME[,NAME...]` (adds `agent_links`; default the config's `default_agent`; no request) |
 | `user items`, `me listings`, `me favorites` | `--page` (from 1), `--limit` (1..50, the page size: `--page 2 --limit 5` is rows 6-10) |
 | `auth login` | `--cookies FILE`, `--cookies-stdin`, `--timeout`, `--service`, `--no-service`, `--domain` |
 | `auth service` | `run`, `enable`, `disable`, `status`, `stop`; `enable`/`disable` print one JSON document |
@@ -82,12 +82,16 @@ available after renewal.
 
 ## Guest browsing
 
-`search` and `item` require a profile. The [guest browser](../docs-site/public/guest-browse.html)
-is a separate HTML page. It opens Hubbuy's Xianyu search in the browser.
-Given a Hubbuy Xianyu item URL, a Goofish item URL or a numeric id, it builds
-the same Fishgoo link as `xianyu agent ID --agent fishgoo`. Only the item id
-goes into the canonical Goofish URL. Neither the CLI nor the session engine
-contacts either shopping site.
+With `--guest`, `search` sends the keyword to Hubbuy's Xianyu channel and
+`item` sends the numeric item id in a Goofish link to Fishgoo. Each runs
+Chrome or Chromium with a fresh temporary profile, without Galleton.
+The normal commands still require a session. No automatic switch occurs.
+
+Guest search returns the first batch of listings and supports `--limit`.
+Other search filters, pagination and `item --seller` require a session.
+Prices are in yuan, with zero meaning unknown. Titles may be translated.
+If no listings can be confirmed, the command reports an error.
+The [guest browser](../docs-site/public/guest-browse.html) also works manually.
 
 ## Listing fields
 
@@ -182,8 +186,10 @@ engine after each call, so a rotated token is picked up in the same command.
 
 ## Hosts outside goofish
 
-Two, both over plain HTTP with their own client and neither ever sent a goofish
-cookie or put through the session engine or the gate.
+Guest commands open Hubbuy or Fishgoo and their page resources in a temporary
+browser profile. These pages never receive the stored Goofish session.
+
+Two other operations use their own HTTP clients outside the session engine.
 
 - The rate host, `api.frankfurter.dev`. CNY asks for no call at all.
 - A share link's own shortener, and only when `xianyu agent` is given one. The

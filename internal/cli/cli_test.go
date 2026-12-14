@@ -643,3 +643,18 @@ func TestSessionCheckHTTPFailures(t *testing.T) {
 		})
 	}
 }
+
+func TestGuestOptionsWithoutProfile(t *testing.T) {
+	h := newHarness(t)
+	for _, args := range [][]string{
+		{"search", "M65", "--guest", "--personal"},
+		{"search", "M65", "--guest", "--page", "2"},
+		{"search", "M65", "--guest", "--limit", "-1"},
+		{"item", "1105114618463", "--guest", "--seller"},
+		{"item", "invalid", "--guest"},
+	} {
+		if r := h.run("", args...); r.code != 2 || strings.Contains(r.stderr, "unknown flag") {
+			t.Fatalf("%v: %+v", args, r)
+		}
+	}
+}
