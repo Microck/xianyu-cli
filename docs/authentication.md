@@ -2,9 +2,9 @@
 
 goofish has no password API worth using, and its web login is a QR code the
 phone approves. The CLI supports that flow directly, and a cookie import from a
-browser session. Either way the cookies end up in the bundled
-[galleton](https://github.com/Microck/galleton) session engine, and the CLI
-itself never holds one.
+browser session. Either way the cookies end up in
+[galleton](https://github.com/Microck/galleton), the session engine, and the CLI
+itself never keeps one.
 
 ## QR login
 
@@ -60,9 +60,9 @@ configured service all skip the question.
 ## The session engine
 
 The cookies go into galleton's encrypted vault at
-`$XDG_CONFIG_HOME/xianyu-cli/galleton/` (directory `0700`, files `0600`), never
-into `credentials.toml`. The engine attaches them to every account request and
-keeps whatever goofish sets in return.
+`$XDG_CONFIG_HOME/galleton/` (directory `0700`, files `0600`), never into
+`credentials.toml`. The engine attaches them to every account request and keeps
+whatever goofish sets in return.
 
 - **The mtop token rotates constantly.** `_m_h5_tk` is the mtop session token,
   and the engine renews it through the guest-safe home feed call every five
@@ -72,9 +72,12 @@ keeps whatever goofish sets in return.
   cannot be replaced by ordinary replies. A successful renewal can update
   or delete them. The CLI checks for the required session cookie before
   using the account and after a manual refresh.
-- **The engine runs only while commands do.** It starts with the first command
-  that needs the account, and stops ten seconds after the last one exits. Every
-  command rotates the token on its own, so unattended renewal is optional.
+- **The engine starts and stops by itself.** The first login downloads it once
+  and checks its checksum. It starts with the first command that needs the
+  account and stops ten minutes after the last use. Every command rotates the
+  token on its own, so unattended renewal is optional.
+- **One engine serves every tool.** Other programs of yours that use Galleton
+  share it and its vault. Each one keeps its own sessions.
 
 The login itself is import-then-validate: the CLI imports the cookies into a
 new engine session, reads the account through it, and only then repoints
@@ -97,22 +100,20 @@ at its local value and reports `check_error` and `reason`.
 
 `auth refresh` rotates the mtop token. A successful refresh alone cannot
 confirm the account identity. If the engine reports `renewal_uncertain`,
-it has paused automatic renewal. Check `auth service status` before taking
+it has paused automatic renewal. Check `auth status --check` before taking
 further action.
 
 ## Keep it renewed between commands
 
 ```bash
-xianyu auth service run       # foreground, for a container or another supervisor
-xianyu auth service enable    # a systemd user unit on linux, started at login
+xianyu auth service enable    # keep the engine running from login on
 xianyu auth service status
-xianyu auth service disable   # remove the unit
-xianyu auth service stop      # stop an idle engine without deleting credentials
+xianyu auth service disable
 ```
 
-`enable` is linux-only: elsewhere it refuses and points at `service run`. The
-unit carries the binary's absolute paths and `XIANYU_PROXY`, never a
-credential.
+`enable` adds a systemd user unit on Linux, a launch agent on macOS or a
+scheduled task on Windows. The service is shared, so `disable` also ends
+background renewal for other tools that use Galleton. Saved logins stay.
 
 ## Profiles
 

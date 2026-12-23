@@ -34,15 +34,6 @@ Examples:
   xianyu mcp                       # usually started by the harness, not by hand`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
-			// Hold a session engine lease for the server's lifetime, so the
-			// engine keeps rotating the mtop token between tool calls instead
-			// of stopping after its idle grace. A failure is only a warning:
-			// tools report engine errors themselves.
-			if a.Account != nil {
-				if _, err := a.Account.status(cmd.Context()); err != nil && cmd.Context().Err() == nil {
-					fmt.Fprintf(a.Stderr, "xianyu: session engine: %v\n", err)
-				}
-			}
 			srv := &mcp.Server{Version: a.Version, Run: a.runCommand}
 			return srv.Serve(cmd.Context(), a.Stdin, a.Stdout)
 		},
@@ -111,8 +102,7 @@ func (v installView) Pretty(w io.Writer, color bool) {
 // what the command prints; there is no second rendering path to drift.
 //
 // Each call builds a fresh App: config and credentials are re-read, so a
-// long-running server does not serve a stale account. The session engine lease
-// is per call too.
+// long-running server does not serve a stale account.
 func (a *App) runCommand(ctx context.Context, argv []string) mcp.Result {
 	var out bytes.Buffer
 	sub := &App{
@@ -136,16 +126,6 @@ func (a *App) runCommand(ctx context.Context, argv []string) mcp.Result {
 	root.SetErr(sub.Stderr)
 
 	cmd, err := root.ExecuteContextC(ctx)
-	if sub.sessionClient != nil {
-		sub.sessionClient.Close() // release the session engine lease
-	}
-	// A login made after the server started: hold the lifetime lease from now
-	// on, so the engine keeps renewing between tool calls.
-	if a.sessionClient == nil && sub.Account != nil {
-		if _, err := a.galletonClient(ctx); err != nil && ctx.Err() == nil {
-			fmt.Fprintf(a.Stderr, "xianyu: session engine: %v\n", err)
-		}
-	}
 	if err == nil {
 		return mcp.Result{Stdout: out.String()}
 	}

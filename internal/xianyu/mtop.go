@@ -184,7 +184,7 @@ func (c *Client) attempt(ctx context.Context, r request, cookie string) (envelop
 	header.Set("Origin", Origins[0])
 	header.Set("Referer", Origins[0]+"/")
 	// The browser User-Agent is deliberately not sent: it makes Goofish set a
-	// `Partitioned` cookie that Galleton 0.1.x fails on (see adapter.go). The
+	// `Partitioned` cookie that the engine does not support (see adapter.go). The
 	// risk control scores the IP and the session, not the agent string.
 	header.Set("sec-fetch-site", "same-site")
 	header.Set("sec-fetch-mode", "cors")

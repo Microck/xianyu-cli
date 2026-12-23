@@ -313,16 +313,6 @@
     "usage": "xianyu auth service status [flags]",
     "flags": []
   },
-  "auth service run": {
-    "path": "auth service run",
-    "usage": "xianyu auth service run [flags]",
-    "flags": []
-  },
-  "auth service stop": {
-    "path": "auth service stop",
-    "usage": "xianyu auth service stop [flags]",
-    "flags": []
-  },
   "profile list": {
     "path": "profile list",
     "usage": "xianyu profile list [flags]",

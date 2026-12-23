@@ -2,6 +2,7 @@ package cli_test
 
 import (
 	"crypto/md5"
+	"crypto/tls"
 	"encoding/hex"
 	"encoding/json"
 	"io"
@@ -16,12 +17,13 @@ import (
 // per-test reply, so the harness checks the request the CLI actually signed
 // and the shape it parses.
 type gateway struct {
-	url string
-	srv *httptest.Server
+	addr string
 
 	mu            sync.Mutex
 	calls         []gatewayCall
 	reply         func() (string, []string)
+	renewal       func(http.ResponseWriter) // answers the engine's token renewal
+	status        int                       // answer every other call with this and no body
 	detail        bool
 	listings      bool
 	emptyListings bool // answer the item list with the live zero-listing shape
@@ -29,17 +31,51 @@ type gateway struct {
 
 // gatewayCall is one request the CLI made, with the signature parameters.
 type gatewayCall struct {
-	API   string
-	Query map[string]string
-	Data  string
+	API    string
+	Query  map[string]string
+	Data   string
+	Cookie string
+}
+
+func (g *gateway) setReply(f func() (string, []string)) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	g.reply = f
+}
+
+func (g *gateway) setRenewal(f func(http.ResponseWriter)) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	g.renewal = f
+}
+
+func (g *gateway) setStatus(status int) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	g.status = status
+}
+
+// sent lists the commands' calls, without the engine's own renewals.
+func (g *gateway) sent() []gatewayCall {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	return append([]gatewayCall(nil), g.calls...)
+}
+
+func (g *gateway) last() gatewayCall {
+	calls := g.sent()
+	return calls[len(calls)-1]
 }
 
 func newGateway(t *testing.T) *gateway {
 	t.Helper()
 	g := &gateway{}
-	g.srv = httptest.NewServer(http.HandlerFunc(g.handle))
-	t.Cleanup(g.srv.Close)
-	g.url = g.srv.URL
+	srv := httptest.NewUnstartedServer(http.HandlerFunc(g.handle))
+	cert, _ := authority()
+	srv.TLS = &tls.Config{Certificates: []tls.Certificate{cert}}
+	srv.StartTLS()
+	t.Cleanup(srv.Close)
+	g.addr = srv.Listener.Addr().String()
 	return g
 }
 
@@ -57,8 +93,21 @@ func (g *gateway) handle(w http.ResponseWriter, r *http.Request) {
 			query[k] = v[0]
 		}
 	}
+	if query["api"] == "mtop.taobao.idlehome.home.webpc.feed" {
+		g.mu.Lock()
+		renewal := g.renewal
+		g.mu.Unlock()
+		if renewal != nil {
+			renewal(w)
+			return
+		}
+		w.Header().Add("Set-Cookie", "_m_h5_tk=token_abc; Domain=.goofish.com; Path=/; Max-Age=5400")
+		_, _ = w.Write([]byte(`{"ret":["SUCCESS::调用成功"],"data":{}}`))
+		return
+	}
 	g.mu.Lock()
-	g.calls = append(g.calls, gatewayCall{API: query["api"], Query: query, Data: data})
+	g.calls = append(g.calls, gatewayCall{API: query["api"], Query: query, Data: data, Cookie: r.Header.Get("Cookie")})
+	status := g.status
 	reply := g.reply
 	detail := g.detail
 	listings := g.listings
@@ -66,6 +115,10 @@ func (g *gateway) handle(w http.ResponseWriter, r *http.Request) {
 	api := query["api"]
 	g.mu.Unlock()
 
+	if status != 0 {
+		w.WriteHeader(status)
+		return
+	}
 	if reply != nil {
 		ret, sets := reply()
 		w.Header().Set("Content-Type", "application/json")

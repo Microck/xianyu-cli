@@ -34,8 +34,6 @@ const commands = [
   ['auth service enable', ['auth', 'service', 'enable']],
   ['auth service disable', ['auth', 'service', 'disable']],
   ['auth service status', ['auth', 'service', 'status']],
-  ['auth service run', ['auth', 'service', 'run']],
-  ['auth service stop', ['auth', 'service', 'stop']],
   ['profile list', ['profile', 'list']],
   ['profile use', ['profile', 'use']],
   ['profile remove', ['profile', 'remove']],

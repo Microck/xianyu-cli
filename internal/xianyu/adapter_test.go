@@ -11,38 +11,36 @@ import (
 // TestAdapterShape pins the fields that are easy to get wrong and silent when
 // they are: ordinary replies must not replace protected cookies, a
 // require_set_cookie makes every renewal a protocol error, and a browser User
-// Agent makes Goofish set a Partitioned cookie that Galleton 0.1.x fails on.
+// Agent makes Goofish set a Partitioned cookie the engine does not support.
 func TestAdapterShape(t *testing.T) {
-	raw, err := Adapter(false, 2*time.Second)
+	raw, err := Adapter("", 2*time.Second, 3*time.Hour)
 	if err != nil {
 		t.Fatal(err)
 	}
-	var doc struct {
-		Providers []struct {
-			Name             string            `json:"name"`
-			Kind             string            `json:"kind"`
-			Origins          []string          `json:"origins"`
-			RefreshURL       string            `json:"refresh_url"`
-			RefreshHeaders   map[string]string `json:"refresh_headers"`
-			BodyFormat       string            `json:"body_format"`
-			Body             map[string]string `json:"body"`
-			Response         map[string]any    `json:"response"`
-			CookieDomain     string            `json:"cookie_domain"`
-			BlockSignatures  []blockSignature  `json:"block_signatures"`
-			ProtectedCookies []string          `json:"protected_cookies"`
-			MinIntervalMS    int               `json:"min_interval_ms"`
-			KeepAlive        bool              `json:"keep_alive"`
-		} `json:"providers"`
+	var p struct {
+		Name             string            `json:"name"`
+		Kind             string            `json:"kind"`
+		Origins          []string          `json:"origins"`
+		RefreshURL       string            `json:"refresh_url"`
+		RefreshHeaders   map[string]string `json:"refresh_headers"`
+		BodyFormat       string            `json:"body_format"`
+		Body             map[string]string `json:"body"`
+		Response         map[string]any    `json:"response"`
+		CookieDomain     string            `json:"cookie_domain"`
+		BlockSignatures  []blockSignature  `json:"block_signatures"`
+		ProtectedCookies []string          `json:"protected_cookies"`
+		BlockPause       int               `json:"block_pause_seconds"`
+		MinIntervalMS    int               `json:"min_interval_ms"`
+		KeepAlive        bool              `json:"keep_alive"`
 	}
-	if err := json.Unmarshal(raw, &doc); err != nil {
+	if err := json.Unmarshal(raw, &p); err != nil {
 		t.Fatal(err)
 	}
-	if len(doc.Providers) != 1 {
-		t.Fatalf("providers = %d, want 1", len(doc.Providers))
-	}
-	p := doc.Providers[0]
 	if p.Name != "goofish" || p.Kind != "http" {
 		t.Errorf("provider = %s/%s", p.Name, p.Kind)
+	}
+	if p.BlockPause != 3*3600 {
+		t.Errorf("block_pause_seconds = %d: the engine must stop after a block that no command saw", p.BlockPause)
 	}
 	if p.CookieDomain != ".goofish.com" {
 		t.Errorf("cookie_domain = %q", p.CookieDomain)
@@ -67,7 +65,7 @@ func TestAdapterShape(t *testing.T) {
 		t.Errorf("response must be absent: require_set_cookie fails every goofish renewal, got %v", p.Response)
 	}
 	if _, ok := p.RefreshHeaders["User-Agent"]; ok {
-		t.Error("the adapter must not send a browser User-Agent: goofish then sets a Partitioned cookie Galleton rejects")
+		t.Error("the adapter must not send a browser User-Agent: goofish then sets a Partitioned cookie the engine does not support")
 	}
 	if p.BodyFormat != "form" || p.Body["data"] != "{}" {
 		t.Errorf("body = %s %v", p.BodyFormat, p.Body)
@@ -92,48 +90,18 @@ func TestAdapterShape(t *testing.T) {
 	}
 }
 
-func TestAdapterProxyEnv(t *testing.T) {
-	raw, err := Adapter(true, time.Second)
+// TestAdapterProxy: the engine stores the provider encrypted, so the proxy goes
+// in with its credentials. A direct connection names no proxy at all.
+func TestAdapterProxy(t *testing.T) {
+	const proxy = "http://user:secret@127.0.0.1:8080"
+	raw, err := Adapter(proxy, time.Second, time.Hour)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(raw), `"proxy_env": "`+AdapterProxyEnv+`"`) {
-		t.Errorf("proxy_env missing from %s", raw)
+	if !strings.Contains(string(raw), `"proxy":"`+proxy+`"`) {
+		t.Errorf("proxy missing from %s", raw)
 	}
-	// A direct connection writes no proxy_env at all, so the engine does not
-	// demand a variable nobody set.
-	raw, err = Adapter(false, time.Second)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if strings.Contains(string(raw), "proxy_env") {
-		t.Errorf("proxy_env written for a direct connection: %s", raw)
-	}
-}
-
-// TestAdapterNeverHoldsTheProxyURL pins finding 1: the adapter used to be
-// handed the whole proxy URL, so an authenticated proxy wrote its credentials
-// into adapters.json and then failed because the engine read the field as an
-// environment variable name. Only the variable name may be written.
-func TestAdapterNeverHoldsTheProxyURL(t *testing.T) {
-	const secret = "s3cr3t-proxy-password"
-	p := ResolveProxy("http://user:"+secret+"@127.0.0.1:8080", "")
-	if p.Err != nil {
-		t.Fatal(p.Err)
-	}
-	raw, err := Adapter(p.URL != nil, 2*time.Second)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, want := range []string{secret, "127.0.0.1:8080", "user:"} {
-		if strings.Contains(string(raw), want) {
-			t.Errorf("adapter holds %q: %s", want, raw)
-		}
-	}
-	if !strings.Contains(string(raw), AdapterProxyEnv) {
-		t.Errorf("adapter does not name the proxy variable: %s", raw)
-	}
-	if strings.Contains(p.Label, secret) {
-		t.Errorf("the safe label holds the password: %s", p.Label)
+	if raw, err = Adapter("", time.Second, time.Hour); err != nil || strings.Contains(string(raw), "proxy") {
+		t.Errorf("a direct connection names a proxy: %s, %v", raw, err)
 	}
 }

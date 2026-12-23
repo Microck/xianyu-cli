@@ -78,8 +78,10 @@ cookies and run `xianyu auth login` again.
   (`socks5h://127.0.0.1:1080`, `http://host:port`). All goofish traffic then
   goes through it, the engine's renewals included, and if it is unreachable the
   request fails with exit `6` rather than falling back to a direct connection.
-  A running engine keeps the proxy it started with, and a command configured
-  with a different one refuses to attach. `config.toml` is world-readable, so a
+  All your saved logins use the proxy they were last connected with. After a
+  change of `XIANYU_PROXY`, run `xianyu auth refresh` to move them; until then
+  commands stop rather than use the wrong route. `config set proxy` moves them
+  itself. `config.toml` is world-readable, so a
   proxy with credentials goes in `XIANYU_PROXY` only.
 - When you hit a block: stop, wait out the cooldown, open xianyu in your normal
   browser and clear any check there. If the session stays blocked, export fresh

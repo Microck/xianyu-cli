@@ -66,9 +66,11 @@ _Avoid_: backoff, delay
 is the default.
 _Avoid_: account (ambiguous with the Goofish account), user
 
-**Session engine**: the pinned Galleton daemon bundled in the binary
-(`internal/galleton`). It keeps every Session in an encrypted vault, attaches
-its cookies to each request, and keeps whatever Goofish sets in return.
+**Session engine**: Galleton, one background program per OS user, shared with
+other tools. The release is pinned in `internal/cli/galleton.json` and its
+client downloads, starts and restarts it. It keeps every Session in an encrypted
+vault, attaches its cookies to each request, and keeps whatever Goofish sets in
+return. All of this CLI's use of it is in `internal/cli/galleton.go`.
 _Avoid_: daemon (fine in code), vault, cookie store
 
 **Query**: always the `unb` cookie, the numeric account id.
@@ -82,11 +84,17 @@ _Avoid_: daemon (fine in code), vault, cookie store
 - `protected_cookies` in the adapter always contains `cookie2`, `unb`,
   `sgcookie` and `_tb_token_`. A renewal otherwise deletes the session.
 - The adapter never sets `require_set_cookie`, and never sends a browser
-  `User-Agent` (Goofish answers one with a `Partitioned` cookie Galleton 0.1.x
-  rejects, which then kills the session).
-- `proxy_env` in the adapter names `XIANYU_GALLETON_PROXY` and nothing else. The
-  URL travels in the host's environment, so a proxy with credentials can never
-  land in `adapters.json`.
+  `User-Agent` (Goofish answers one with a `Partitioned` cookie Galleton
+  does not support).
+- The adapter carries the `proxy`, which Galleton stores encrypted. Only
+  `auth login` (when no other Profile is logged in), `auth refresh` and
+  `config set proxy` may move saved Sessions to another proxy; any other command
+  that finds a different one stops. The same holds for the move of a login that
+  xianyu-cli 0.2.0 saved.
+- The Session engine is shared. Never shut it down, and never remove its OS
+  service except in `auth service disable`.
+- Only a command that needs a Session may download the engine. `--help`, guest
+  browsing, `auth status`, `auth logout` and `cooldown` never do.
 - One cooldown, one provider: every Block path (mtop JSON, HTTP/HTML, the
   engine's scheduled renewal) records the shared cooldown and pauses the
   engine's `goofish` provider. A request is admitted locally before any engine

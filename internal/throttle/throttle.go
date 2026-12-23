@@ -165,6 +165,8 @@ type site struct {
 	BlockedUntil time.Time `json:"blocked_until,omitzero"`
 	BlockCause   string    `json:"block_cause,omitempty"`
 	LastRequest  time.Time `json:"last_request,omitzero"`
+	// EngineRetry is the retry time of the last block EngineBlock counted.
+	EngineRetry time.Time `json:"engine_retry,omitzero"`
 }
 
 // load reads the file; a missing one is an empty state. A corrupt one is an
@@ -303,6 +305,33 @@ func (g *Gate) Block(cause string, retryAfter time.Duration) (time.Duration, err
 	})
 	left := until.Sub(now)
 	if err == nil && g.onBlock != nil {
+		g.onBlock(left)
+	}
+	return left, err
+}
+
+// EngineBlock records a block the session engine met during a renewal of its
+// own. retry is when the engine tries again, which also identifies the block:
+// commands read it from the engine for as long as the engine waits, and it must
+// count once, or `cooldown clear` would not last. It returns the cooldown left,
+// zero for a block that was already counted and lifted.
+func (g *Gate) EngineBlock(cause string, retry time.Time) (time.Duration, error) {
+	now := g.clock.Now()
+	counted := false
+	var until time.Time
+	err := g.update(context.Background(), false, func(s *site) bool {
+		if retry.After(now) && retry.After(s.EngineRetry) {
+			counted = true
+			s.EngineRetry = retry
+			if s.BlockedUntil.Before(retry) {
+				s.BlockedAt, s.BlockedUntil, s.BlockCause = now, now.Add(max(Cooldown, retry.Sub(now))), cause
+			}
+		}
+		until = s.BlockedUntil
+		return counted
+	})
+	left := max(until.Sub(now), 0)
+	if err == nil && counted && g.onBlock != nil {
 		g.onBlock(left)
 	}
 	return left, err

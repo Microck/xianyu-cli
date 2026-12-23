@@ -196,3 +196,22 @@ func TestCorruptStateIsAnError(t *testing.T) {
 		t.Fatal("expected a corrupt-state error")
 	}
 }
+
+// A renewal block is read from the engine again by every command until the
+// engine retries. It must not bring back a cooldown the user has lifted.
+func TestEngineBlockCountsOnce(t *testing.T) {
+	g, clock := newTestGate(t)
+	retry := clock.Now().Add(10 * time.Minute)
+	if left, err := g.EngineBlock("renewal", retry); err != nil || left != Cooldown {
+		t.Fatalf("first block: left %s, err %v; want %s", left, err, Cooldown)
+	}
+	if _, err := g.Clear(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if left, err := g.EngineBlock("renewal", retry); err != nil || left != 0 {
+		t.Fatalf("same block after clear: left %s, err %v; want 0", left, err)
+	}
+	if left, err := g.EngineBlock("renewal", retry.Add(time.Hour)); err != nil || left != Cooldown {
+		t.Fatalf("new block: left %s, err %v; want %s", left, err, Cooldown)
+	}
+}

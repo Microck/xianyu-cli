@@ -3,9 +3,12 @@ title: Install
 description: Get the binary on macOS, Linux or Windows.
 ---
 
-`xianyu` is one static Go binary. Every release embeds the Galleton session
-engine, so the machine that runs it needs no Go toolchain and no separate
-daemon.
+`xianyu` is one static Go binary.
+
+The first login downloads [Galleton](https://github.com/Microck/galleton), the
+background program that keeps the login, from its GitHub release. The CLI checks
+the file against a checksum built into the binary. This happens once. Searching
+with `--guest` never needs it.
 
 <Callout type="info" title="Release artifacts">
   Each release ships `checksums.txt` with a GitHub provenance attestation. Every
@@ -89,11 +92,7 @@ go install github.com/Microck/xianyu-cli/cmd/xianyu@latest
 xianyu --version
 ```
 
-A plain `go install` cannot run the bundle generator, so that binary carries no
-engine bytes. On its first logged-in use it builds the pinned engine with the
-Go toolchain it was installed with, after checking the same checksums. That
-needs Go and module download access on the machine that logs in, once. Use the
-Makefile path below if you build from a checkout.
+Go 1.25 or newer is required.
 
 ## From source
 
@@ -103,10 +102,7 @@ make build        # bin/xianyu
 make install      # the same binary into $GOBIN
 ```
 
-`make build` first runs `go run ./cmd/bundle-galleton`. That step downloads the
-pinned engine module, checks its sums, compiles it for this OS and architecture,
-and generates the payload the build embeds. It needs network access to the Go
-module proxy once. Go 1.25 or newer is required.
+Go 1.25 or newer is required.
 
 ## Check the install
 
@@ -124,15 +120,20 @@ See [Doctor](/docs/reference/doctor).
 There is no `update` command. Reinstall with the channel you used, then check
 `xianyu --version`.
 
+Version 0.2 and older kept the login in `$XDG_CONFIG_HOME/xianyu-cli/galleton/`.
+The first command that needs the login moves it to the shared vault, so you stay
+logged in. Run it with the proxy you used before: another one is refused. If you
+had background renewal on, run `xianyu auth service enable` once more.
+
 ## Where files live
 
 <Files>
   <Folder name="$XDG_CONFIG_HOME/xianyu-cli" defaultOpen>
     <File name="config.toml" />
     <File name="credentials.toml" />
-    <Folder name="galleton">
-      <File name="(encrypted cookie vault and engine key)" />
-    </Folder>
+  </Folder>
+  <Folder name="$XDG_CONFIG_HOME/galleton">
+    <File name="(encrypted cookie vault, its key and the engine)" />
   </Folder>
   <Folder name="$XDG_STATE_HOME/xianyu-cli">
     <File name="throttle.json" />
@@ -144,7 +145,7 @@ There is no `update` command. Reinstall with the channel you used, then check
 | --- | --- |
 | `$XDG_CONFIG_HOME/xianyu-cli/config.toml` | the five settings, world-readable, nothing secret |
 | `$XDG_CONFIG_HOME/xianyu-cli/credentials.toml` | which engine session each profile uses, mode `0600` |
-| `$XDG_CONFIG_HOME/xianyu-cli/galleton/` | the encrypted cookie vault, directory `0700`, files `0600` |
+| `$XDG_CONFIG_HOME/galleton/` | the encrypted cookie vault, shared with other tools that use Galleton. `~/Library/Application Support/galleton` on macOS, `%AppData%\galleton` on Windows |
 | `$XDG_STATE_HOME/xianyu-cli/throttle.json` | the shared cooldown and request pacing |
 | `$XDG_STATE_HOME/xianyu-cli/rates.json` | the cached exchange rate table |
 
