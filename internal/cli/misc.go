@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"crypto/sha256"
 	"errors"
 	"fmt"
 	"io"
@@ -170,6 +169,15 @@ Examples:
 			if err := a.saveConfig(); err != nil {
 				return err
 			}
+			// The saved logins follow the proxy the user just chose. Without
+			// this the engine refuses the next command, because a proxy that
+			// changed by accident would show goofish another address.
+			if key.name == "proxy" && a.galletonPresent() {
+				a.useGateway(a.Client.Base)
+				if _, err := a.galletonClient(cmd.Context(), true); err != nil {
+					fmt.Fprintf(a.Stderr, "xianyu: the proxy is saved, but the saved login does not use it yet: %v\n", managedError(err))
+				}
+			}
 			return a.Printer.Print(map[string]any{args[0]: key.get(a.Cfg)})
 		}},
 	)
@@ -329,28 +337,14 @@ which extends the block; the cooldown clears itself when it ends.`,
 			if err := a.confirm(yes, "Lift the cooldown early? goofish may still refuse requests, which extends it."); err != nil {
 				return err
 			}
-			// Read and clear one prior status under the lock, and resume the
-			// engine before publishing the lift: a block that lands meanwhile
-			// is ordered after the clear instead of being lifted by it.
-			var before throttle.Status
-			if err := a.Gate.HoldCooldown(cmd.Context(), func(time.Duration) error {
-				st, err := a.Gate.Status()
-				if err != nil {
-					return err
-				}
-				before = st
-				return nil
-			}); err != nil {
-				return err
-			}
-			if c := a.engineForCooldown(cmd.Context()); c != nil {
-				if err := a.reconcileCooldown(cmd.Context(), c, false); err != nil {
-					fmt.Fprintf(a.Stderr, "xianyu: the session engine's pause could not be lifted yet: %v\n", err)
-				}
-			}
+			// An unreadable state file has no status, and clear is what resets it.
+			before, _ := a.Gate.Status()
 			after, err := a.Gate.Clear(cmd.Context())
 			if err != nil {
 				return err
+			}
+			if err := a.resumeAfterClear(cmd.Context()); err != nil {
+				fmt.Fprintf(a.Stderr, "xianyu: the session engine is still paused; run `xianyu cooldown clear` again: %v\n", err)
 			}
 			return a.Printer.Print(cooldownView{Status: after, Before: &before})
 		},
@@ -358,11 +352,4 @@ which extends the block; the cooldown clears itself when it ends.`,
 	clear.Flags().BoolVar(&yes, "yes", false, "do not prompt")
 	cmd.AddCommand(clear)
 	return cmd
-}
-
-// hash8 is the short digest a service unit name carries, so two state
-// directories do not collide.
-func hash8(s string) string {
-	sum := sha256.Sum256([]byte(s))
-	return fmt.Sprintf("%x", sum[:4])
 }

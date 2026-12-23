@@ -1,10 +1,13 @@
 # Install
 
-`xianyu` is one Go binary. Every release embeds the pinned Galleton session
-engine, so the machine that runs it needs no Go toolchain and no separate daemon
-install. Every release also ships `checksums.txt` with a GitHub provenance
-attestation, and each installer below verifies the checksum before it writes the
-binary.
+`xianyu` is one Go binary. Every release ships `checksums.txt` with a GitHub
+provenance attestation, and each installer below verifies the checksum before it
+writes the binary.
+
+The first login downloads [Galleton](https://github.com/Microck/galleton), the
+background program that keeps the login, from its GitHub release. The CLI checks
+the file against a checksum built into the binary. This happens once. Searching
+with `--guest` never needs it.
 
 ## Installer script
 
@@ -80,12 +83,7 @@ gh attestation verify checksums.txt --repo Microck/xianyu-cli
 go install github.com/Microck/xianyu-cli/cmd/xianyu@latest
 ```
 
-This works, but a plain `go install` cannot run the bundle generator, so that
-binary carries no engine bytes. On its first logged-in use it builds the pinned
-engine with the Go toolchain it was installed with, after checking the same
-checksums. That means Go and module download access on the machine that logs
-in, once. Prefer a release channel unless you are installing on a machine that
-already has Go.
+Go 1.25 or newer is required.
 
 ## Build from source
 
@@ -98,10 +96,7 @@ make build     # bin/xianyu
 make install   # the same binary into $GOBIN
 ```
 
-`make build` runs `go run ./cmd/bundle-galleton` first: it downloads the pinned
-engine module, checks its checksums, compiles it for this OS and architecture,
-and generates the payload the build embeds. That step needs network access to
-the Go module proxy once. Go 1.25 or newer is required (`go.mod`).
+Go 1.25 or newer is required (`go.mod`).
 
 ## Check the install
 
@@ -130,13 +125,18 @@ There is no `update` command. Reinstall with the channel you used before;
 `xianyu --version` prints the build version. npm, Homebrew, Scoop and AUR
 installs upgrade through their own package manager.
 
+Version 0.2 and older kept the login in `$XDG_CONFIG_HOME/xianyu-cli/galleton/`.
+The first command that needs the login moves it to the shared vault, so you stay
+logged in. Run it with the proxy you used before: another one is refused. If you
+had background renewal on, run `xianyu auth service enable` once more.
+
 ## Where things live
 
 | path | holds |
 |---|---|
 | `$XDG_CONFIG_HOME/xianyu-cli/config.toml` | the five settings, world-readable, nothing secret |
 | `$XDG_CONFIG_HOME/xianyu-cli/credentials.toml` | which engine session each profile uses, mode `0600` |
-| `$XDG_CONFIG_HOME/xianyu-cli/galleton/` | the encrypted cookie vault and the engine's own key, `0700` |
+| `$XDG_CONFIG_HOME/galleton/` | the encrypted cookie vault, its key and the engine, `0700`; shared with other tools that use Galleton. `~/Library/Application Support/galleton` on macOS, `%AppData%\galleton` on Windows |
 | `$XDG_STATE_HOME/xianyu-cli/throttle.json` | the shared cooldown and request pacing |
 | `$XDG_STATE_HOME/xianyu-cli/rates.json` | the cached exchange rate table |
 

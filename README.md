@@ -14,7 +14,7 @@
 
 ---
 
-`xianyu` is a terminal cli for xianyu (闲鱼, goofish) that lets you search the catalog with the filters the app has, open a listing down to its spec lines and its seller, and read your own profile, listings and favorites, all from your own account. it compiles to one self-contained Go binary with the session engine embedded, so the machine that runs it needs no Go toolchain. output is json by default, so everything pipes into `jq`. `--format pretty` is for humans.
+`xianyu` is a terminal cli for xianyu (闲鱼, goofish) that lets you search the catalog with the filters the app has, open a listing down to its spec lines and its seller, and read your own profile, listings and favorites, all from your own account. it is one Go binary. output is json by default, so everything pipes into `jq`. `--format pretty` is for humans.
 
 [documentation](https://xianyu.micr.dev/docs) | [command demos](https://xianyu.micr.dev/docs/examples) | [npm](https://www.npmjs.com/package/@microck/xianyu-cli) | [github](https://github.com/Microck/xianyu-cli)
 
@@ -69,8 +69,6 @@ go install github.com/Microck/xianyu-cli/cmd/xianyu@latest
 xianyu --version
 ```
 
-a plain `go install` cannot run the bundle generator, so that binary carries no engine bytes and builds the engine with its own Go toolchain on first login. it needs Go and module download access on the machine that logs in, once.
-
 ### release archives
 
 every release carries `xianyu_<version>_<os>_<arch>.tar.gz` (`.zip` on windows) for linux, macos and windows on amd64 and arm64, next to `checksums.txt` with a github provenance attestation:
@@ -84,14 +82,14 @@ gh attestation verify checksums.txt --repo Microck/xianyu-cli
 
 ```bash
 git clone https://github.com/Microck/xianyu-cli && cd xianyu-cli
-make build     # bin/xianyu, engine embedded
+make build     # bin/xianyu
 ```
 
 ```bash
 make install   # the same binary into $GOBIN
 ```
 
-building needs Go 1.25 or newer (`go.mod`), and `make build` downloads the pinned engine module once to compile it.
+building needs Go 1.25 or newer (`go.mod`).
 
 check that the install works:
 
@@ -144,7 +142,7 @@ cat cookies.txt | xianyu auth login --cookies-stdin
 
 netscape `cookies.txt`, a cookie-editor or editthiscookie json export, and a bare `Cookie:` header all work. a whole-browser export is fine: only `goofish.com` and `taobao.com` cookies are kept.
 
-either way the cookies go into the bundled [galleton](https://github.com/Microck/galleton) session engine's encrypted vault, never into `credentials.toml`. the engine attaches them to every request and keeps the rotating `_m_h5_tk` mtop token.
+either way the cookies go into an encrypted vault on your machine, never into `credentials.toml`. [galleton](https://github.com/Microck/galleton), a small background program, keeps the vault, attaches the cookies to every request and holds the rotating `_m_h5_tk` mtop token. the first login downloads it and checks its checksum; after that it starts and stops by itself.
 
 ```bash
 xianyu auth status          # what is stored, offline
@@ -187,7 +185,7 @@ details, including how the engine renews and where the files live: [docs/authent
 | `me listings` | your own listings; `--page`, `--limit` |
 | `me favorites` | items you favorited; `--page`, `--limit` |
 | `auth login / status / refresh / logout` | import a session by qr code or cookies, inspect it, renew the token, or forget it |
-| `auth service run / enable / disable / status / stop` | optional unattended renewal of the stored session |
+| `auth service enable / disable / status` | optional unattended renewal of the stored session |
 | `profile list / use / remove` | several accounts side by side |
 | `config path / list / get / set` | `config.toml`: `default_profile`, `request_interval`, `proxy`, `currency`, `default_agent` |
 | `doctor` | config, proxy, cooldown, gateway and session |

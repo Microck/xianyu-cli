@@ -29,15 +29,8 @@ jobs:
         run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
       - name: test
         run: go test ./... -count=1
-      # The tagged build embeds the pinned session engine, so it must compile on
-      # every platform CI targets. `make build` is the documented path and is
-      # what ships; a plain `go build ./...` would not exercise the tag at all.
       - name: build
         run: make build
-      # The contract example: a binary that carries the engine needs no Go at
-      # runtime, which this asserts by checking the payload is embedded.
-      - name: engine payload is embedded
-        run: go run ./cmd/bundle-galleton -all=false && go list -f '{{range .GoFiles}}{{.}} {{end}}' -tags galleton_bundle ./internal/galleton/bundle
       # The README documents the command tree; a moved command must not leave
       # it stale without anyone noticing.
       - name: binary answers --help and --version

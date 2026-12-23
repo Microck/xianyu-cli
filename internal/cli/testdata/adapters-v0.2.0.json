@@ -1,0 +1,101 @@
+{
+  "providers": [
+    {
+      "name": "goofish",
+      "kind": "http",
+      "origins": [
+        "https://www.goofish.com",
+        "https://h5api.m.goofish.com",
+        "https://passport.goofish.com"
+      ],
+      "refresh_url": "https://h5api.m.goofish.com/h5/mtop.taobao.idlehome.home.webpc.feed/1.0/?jsv=2.7.2\u0026appKey=34839810\u0026t=\u003cMS\u003e\u0026sign=\u0026v=1.0\u0026type=originaljson\u0026dataType=json\u0026timeout=20000\u0026api=mtop.taobao.idlehome.home.webpc.feed\u0026sessionOption=AutoLoginOnly\u0026spm_cnt=a21ybx.home.0.0",
+      "refresh_method": "POST",
+      "refresh_headers": {
+        "Accept": "application/json",
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Origin": "https://www.goofish.com",
+        "Referer": "https://www.goofish.com/"
+      },
+      "body_format": "form",
+      "body": {
+        "data": "{}"
+      },
+      "response": {},
+      "refresh_interval_seconds": 300,
+      "refresh_before_seconds": 60,
+      "cookie_domain": ".goofish.com",
+      "protected_cookies": [
+        "cookie2",
+        "unb",
+        "sgcookie",
+        "_tb_token_"
+      ],
+      "block_signatures": [
+        {
+          "status": [
+            200,
+            403,
+            418,
+            429
+          ],
+          "body_contains": "RGV587_ERROR"
+        },
+        {
+          "status": [
+            200,
+            403,
+            418,
+            429
+          ],
+          "body_contains": "FAIL_SYS_USER_VALIDATE"
+        },
+        {
+          "status": [
+            200,
+            403,
+            418,
+            429
+          ],
+          "body_contains": "FAIL_SYS_ILLEGAL_ACCESS"
+        },
+        {
+          "status": [
+            200,
+            403,
+            418,
+            429
+          ],
+          "body_contains": "FAIL_SYS_TRAFFIC_LIMIT"
+        },
+        {
+          "status": [
+            200,
+            403,
+            418,
+            429
+          ],
+          "body_contains": "baxia"
+        },
+        {
+          "status": [
+            200,
+            403,
+            418,
+            429
+          ],
+          "body_contains": "x5sec"
+        },
+        {
+          "status": [
+            403
+          ],
+          "not_json": true
+        }
+      ],
+      "min_interval_ms": 350,
+      "keep_alive": true,
+      "max_request_body_bytes": 1048576,
+      "max_response_body_bytes": 8388608
+    }
+  ]
+}

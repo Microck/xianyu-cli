@@ -5,10 +5,6 @@ project_name: xianyu
 before:
   hooks:
     - go mod tidy
-    # Every release binary must carry the pinned session engine, so this hook is
-    # not optional: without the payload a "self-contained" binary would need a
-    # Go toolchain on first login. Failing here is better than shipping that.
-    - go run ./cmd/bundle-galleton -all
 
 builds:
   - id: xianyu
@@ -16,7 +12,6 @@ builds:
     # names the binary xianyu, not xianyu-cli.
     main: ./cmd/xianyu
     binary: xianyu
-    tags: [galleton_bundle]
     env:
       - CGO_ENABLED=0
     goos: [linux, darwin, windows]

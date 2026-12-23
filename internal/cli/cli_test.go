@@ -4,57 +4,79 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/Microck/xianyu-cli/internal/cli"
-	"github.com/Microck/xianyu-cli/internal/testutil"
 )
 
-// harness drives the CLI through its entrypoint against a fake mtop gateway
-// and a fake session engine, with an isolated XDG home.
+// harness drives the CLI through its entrypoint against a fake mtop gateway,
+// with the real session engine and an isolated home.
 type harness struct {
 	t     *testing.T
 	home  string
-	base  string
 	fake  *gateway
-	eng   *testutil.FakeEngine
 	clock *fakeClock
+	// proxied lists what went through the proxy, as user:password@host:port.
+	proxied func() []string
 }
 
 func newHarness(t *testing.T) *harness {
 	t.Helper()
+	skipWithoutTestTrust(t)
+	// go build, which one test runs, keeps its caches under the real home.
+	for _, k := range []string{"GOPATH", "GOCACHE", "GOMODCACHE"} {
+		out, err := exec.Command("go", "env", k).Output()
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Setenv(k, strings.TrimSpace(string(out)))
+	}
 	home := t.TempDir()
-	t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, "config"))
-	t.Setenv("XDG_STATE_HOME", filepath.Join(home, "state"))
+	for _, k := range []string{"CONFIG", "STATE", "DATA", "CACHE"} {
+		t.Setenv("XDG_"+k+"_HOME", filepath.Join(home, strings.ToLower(k)))
+	}
 	t.Setenv("HOME", home)
-	t.Setenv("XIANYU_PROFILE", "")
-	t.Setenv("XIANYU_CONFIG", "")
-	t.Setenv("XIANYU_PROXY", "")
-	t.Setenv("XIANYU_ERROR_FORMAT", "")
-	t.Setenv("NO_COLOR", "1")
-	for _, k := range []string{"XIANYU_GALLETON_DIR", "XIANYU_GALLETON_URL", "XIANYU_GALLETON_TOKEN_FILE"} {
+	for _, k := range []string{"XIANYU_PROFILE", "XIANYU_CONFIG", "XIANYU_ERROR_FORMAT", "XIANYU_BASE_URL"} {
 		t.Setenv(k, "")
 	}
+	t.Setenv("NO_COLOR", "1")
+
 	gw := newGateway(t)
-	t.Setenv("XIANYU_BASE_URL", gw.url)
-	eng := testutil.NewFakeEngine()
-	t.Cleanup(eng.Close)
-	eng.CookieHeader = "_m_h5_tk=token_abc; unb=2200000000001; cookie2=real; tracknick=%E5%B0%8F%E7%8E%8B"
-	eng.Upstream = gw.url
-	tokenFile, err := testutil.WriteToken(filepath.Join(home, "engine"))
-	if err != nil {
-		t.Fatal(err)
+	_, root := authority()
+	bin := filepath.Join(home, "bin")
+	settings := filepath.Join(home, "config", "xianyu-cli")
+	for _, dir := range []string{bin, settings} {
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			t.Fatal(err)
+		}
 	}
-	t.Setenv("XIANYU_GALLETON_URL", eng.URL())
-	t.Setenv("XIANYU_GALLETON_TOKEN_FILE", tokenFile)
+	for path, content := range map[string]string{
+		filepath.Join(home, "root.pem"): string(root),
+		filepath.Join(bin, "systemctl"): systemctl,
+		// The engine paces in real time, so the tests use the shortest gap.
+		filepath.Join(settings, "config.toml"): "request_interval = '350ms'\n",
+	} {
+		if err := os.WriteFile(path, []byte(content), 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("SSL_CERT_FILE", filepath.Join(home, "root.pem"))
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	proxy, proxied := egress(t, gw.addr)
+	t.Setenv("XIANYU_PROXY", "http://user:proxy-secret@"+proxy)
+
 	clock := &fakeClock{}
-	restore := cli.UseThrottleClock(clock)
-	t.Cleanup(restore)
-	return &harness{t: t, home: home, base: gw.url, fake: gw, eng: eng, clock: clock}
+	t.Cleanup(cli.UseThrottleClock(clock))
+	h := &harness{t: t, home: home, fake: gw, clock: clock, proxied: proxied}
+	h.installEngine()
+	t.Cleanup(func() { stopEngine(t, h.engineDir()) })
+	return h
 }
 
 type result struct {
@@ -79,15 +101,15 @@ func (h *harness) must(stdin string, args ...string) result {
 	return r
 }
 
-// login imports a synthetic cookie export, the way a real browser export would
-// arrive.
-func (h *harness) login(args ...string) result {
-	h.t.Helper()
-	export := `[{"name":"unb","value":"2200000000001","domain":".goofish.com","path":"/"},
+// cookieExport is a synthetic export in the shape of a real browser's.
+const cookieExport = `[{"name":"unb","value":"2200000000001","domain":".goofish.com","path":"/"},
 	{"name":"cookie2","value":"real-session","domain":".goofish.com","path":"/"},
 	{"name":"_m_h5_tk","value":"tok_1","domain":".goofish.com","path":"/"},
 	{"name":"tracknick","value":"%E5%B0%8F%E7%8E%8B","domain":".goofish.com","path":"/"}]`
-	return h.must(export, append([]string{"auth", "login", "--cookies-stdin", "--no-service"}, args...)...)
+
+func (h *harness) login(args ...string) result {
+	h.t.Helper()
+	return h.must(cookieExport, append([]string{"auth", "login", "--cookies-stdin", "--no-service"}, args...)...)
 }
 
 func (h *harness) credentialsFile() string {
@@ -120,14 +142,11 @@ func TestLoginImportsIntoTheEngineAndKeepsNoCookies(t *testing.T) {
 			t.Errorf("credentials.toml holds a cookie value: %s", raw)
 		}
 	}
-	if len(h.eng.Puts) != 1 {
-		t.Fatalf("engine got %d imports, want 1", len(h.eng.Puts))
-	}
-	if h.eng.Puts[0]["provider"] != "goofish" {
-		t.Errorf("provider = %v", h.eng.Puts[0]["provider"])
+	if list := h.sessions(); len(list) != 1 || list[0].Provider != "goofish" || list[0].Status != "ready" {
+		t.Fatalf("engine sessions = %+v", list)
 	}
 	// Import must validate with a real mtop call through the engine.
-	if len(h.fake.calls) == 0 {
+	if len(h.fake.sent()) == 0 {
 		t.Error("the login did not validate with a goofish call")
 	}
 }
@@ -151,10 +170,7 @@ func TestSearchUsesTheEngineSigned(t *testing.T) {
 	if len(page.Items) != 1 || page.Items[0].Title != "iPhone 15" || page.Items[0].Price != 2599 {
 		t.Fatalf("page = %+v", page)
 	}
-	sent := h.eng.Sent()
-	if len(sent) == 0 {
-		t.Fatal("nothing reached the engine")
-	}
+	sent := h.fake.sent()
 	last := sent[len(sent)-1]
 	if last.Query["api"] != "mtop.taobao.idlemtopsearch.pc.search" {
 		t.Errorf("api = %q", last.Query["api"])
@@ -165,23 +181,24 @@ func TestSearchUsesTheEngineSigned(t *testing.T) {
 	if last.Query["appKey"] != "34839810" {
 		t.Errorf("appKey = %q", last.Query["appKey"])
 	}
-	// The signature must verify against the exact body the CLI sent. The fake
-	// engine hands back the decoded form value, which is byte-identical to the
-	// JSON the client signed.
+	if !strings.Contains(last.Cookie, "cookie2=real-session") {
+		t.Errorf("cookie = %q", last.Cookie)
+	}
+	// The signature must verify against the exact body that arrived.
 	// The cookie is `_m_h5_tk=token_abc`, and the signer takes everything
 	// before the first underscore: "token".
-	want := sign(last.Query["t"], "token", last.Form["data"])
+	want := sign(last.Query["t"], "token", last.Data)
 	if last.Query["sign"] != want {
-		t.Errorf("sign = %q, want %q for data %q", last.Query["sign"], want, last.Form["data"])
+		t.Errorf("sign = %q, want %q for data %q", last.Query["sign"], want, last.Data)
 	}
-	if !strings.Contains(last.Form["data"], `"priceRange:undefined,3000"`) {
+	if !strings.Contains(last.Data, `"priceRange:undefined,3000"`) {
 		// The filter string is inside propValueStr; check the raw body.
-		if !strings.Contains(last.Form["data"], "priceRange:undefined,3000") {
-			t.Errorf("price filter missing from the payload: %s", last.Form["data"])
+		if !strings.Contains(last.Data, "priceRange:undefined,3000") {
+			t.Errorf("price filter missing from the payload: %s", last.Data)
 		}
 	}
-	if !strings.Contains(last.Form["data"], `"sortField":"create"`) {
-		t.Errorf("sort missing: %s", last.Form["data"])
+	if !strings.Contains(last.Data, `"sortField":"create"`) {
+		t.Errorf("sort missing: %s", last.Data)
 	}
 }
 
@@ -194,7 +211,7 @@ func TestSearchSendsEveryFilterTheSiteOffers(t *testing.T) {
 	h.must("", "search", "键盘",
 		"--personal", "--free-shipping", "--new",
 		"--days", "7", "--region", "浙江/杭州", "--order", "price_drop")
-	call := h.fake.calls[len(h.fake.calls)-1]
+	call := h.fake.last()
 	for _, want := range []string{
 		`"searchFilter":"publishDays:7;quickFilter:filterPersonal,filterFreePostage,filterNew"`,
 		`"extraFilterValue":"{\"divisionList\":[{\"province\":\"浙江\",\"city\":\"杭州\"}],\"excludeMultiPlacesSellers\":\"0\",\"extraDivision\":\"\"}"`,
@@ -227,14 +244,14 @@ func TestSearchEveryFilterReachesQuickFilter(t *testing.T) {
 			"--resell":        "filterOneKeyResell",
 		}[flag]
 		h.must("", "search", "键盘", flag)
-		call := h.fake.calls[len(h.fake.calls)-1]
+		call := h.fake.last()
 		if !strings.Contains(call.Data, `quickFilter:`+fragment) {
 			t.Errorf("%s did not reach quickFilter: %s", flag, call.Data)
 		}
 	}
 	// Given out of the panel's order, they still go out in it.
 	h.must("", "search", "键盘", "--resell", "--personal", "--new")
-	call := h.fake.calls[len(h.fake.calls)-1]
+	call := h.fake.last()
 	if !strings.Contains(call.Data, `quickFilter:filterPersonal,filterNew,filterOneKeyResell`) {
 		t.Errorf("filters not in panel order: %s", call.Data)
 	}
@@ -250,14 +267,14 @@ func TestSearchEveryFilterReachesQuickFilter(t *testing.T) {
 func TestSearchRegionNeedsAWellFormedPlace(t *testing.T) {
 	h := newHarness(t)
 	h.login()
-	before := len(h.fake.calls)
+	before := len(h.fake.sent())
 	for _, region := range []string{"a/b/c/d", "浙江//杭州"} {
 		r := h.run("", "search", "x", "--region", region)
 		if r.code != 2 {
 			t.Errorf("--region %q: exit = %d, want 2", region, r.code)
 		}
 	}
-	if len(h.fake.calls) != before {
+	if len(h.fake.sent()) != before {
 		t.Error("a malformed region must be refused before any request")
 	}
 	// An empty region is simply no place filter, so it searches normally.
@@ -284,8 +301,8 @@ func TestSearchBadgesReachTheTableAndTheJSON(t *testing.T) {
 func TestSearchBlockedIsExitFiveAndNoRetry(t *testing.T) {
 	h := newHarness(t)
 	h.login()
-	before := len(h.eng.Sent())
-	h.fake.reply = func() (string, []string) { return "RGV587_ERROR::SM::哎哟喂,被挤爆啦,请稍后重试!", nil }
+	before := len(h.fake.sent())
+	h.fake.setReply(func() (string, []string) { return "RGV587_ERROR::SM::哎哟喂,被挤爆啦,请稍后重试!", nil })
 	r := h.run("", "search", "iphone")
 	if r.code != 5 {
 		t.Fatalf("exit = %d, want 5 (blocked)\n%s", r.code, r.stderr)
@@ -293,7 +310,7 @@ func TestSearchBlockedIsExitFiveAndNoRetry(t *testing.T) {
 	if !strings.Contains(r.stderr, "RGV587") {
 		t.Errorf("stderr should explain the block: %s", r.stderr)
 	}
-	if got := len(h.eng.Sent()) - before; got != 1 {
+	if got := len(h.fake.sent()) - before; got != 1 {
 		t.Errorf("blocked search sent %d requests, want exactly 1 (no retry)", got)
 	}
 }
@@ -339,13 +356,13 @@ func TestMeListingsUsesStoredUnb(t *testing.T) {
 	h.login()
 	h.fake.listings = true
 	r := h.must("", "me", "listings")
-	sent := h.eng.Sent()
+	sent := h.fake.sent()
 	last := sent[len(sent)-1]
 	if last.Query["api"] != "mtop.idle.web.xyh.item.list" {
 		t.Errorf("api = %q", last.Query["api"])
 	}
-	if !strings.Contains(last.Form["data"], `"userId":"2200000000001"`) {
-		t.Errorf("payload missing the stored unb: %s", last.Form["data"])
+	if !strings.Contains(last.Data, `"userId":"2200000000001"`) {
+		t.Errorf("payload missing the stored unb: %s", last.Data)
 	}
 	if !strings.Contains(r.stdout, "我的旧相机") {
 		t.Errorf("stdout = %s", r.stdout)
@@ -383,8 +400,8 @@ func TestAuthLogoutForgetsTheEngineSession(t *testing.T) {
 	h := newHarness(t)
 	h.login()
 	h.must("", "auth", "logout")
-	if len(h.eng.Forgets) == 0 {
-		t.Error("logout did not delete the engine session")
+	if list := h.sessions(); len(list) != 0 {
+		t.Errorf("logout did not delete the engine session: %+v", list)
 	}
 	st := decode[map[string]any](t, h.must("", "auth", "status").stdout)
 	if st["logged_in"] != false {
@@ -491,7 +508,7 @@ func TestMCPToolRunsTheCommand(t *testing.T) {
 func TestCooldownCommand(t *testing.T) {
 	h := newHarness(t)
 	h.login()
-	h.fake.reply = func() (string, []string) { return "RGV587_ERROR::SM::blocked", nil }
+	h.fake.setReply(func() (string, []string) { return "RGV587_ERROR::SM::blocked", nil })
 	h.run("", "search", "x")
 	r := h.must("", "cooldown")
 	v := decode[map[string]any](t, r.stdout)
@@ -499,12 +516,12 @@ func TestCooldownCommand(t *testing.T) {
 		t.Fatalf("cooldown = %s", r.stdout)
 	}
 	// Once cooling down, a search is refused locally without a request.
-	before := len(h.eng.Sent())
+	before := len(h.fake.sent())
 	rr := h.run("", "search", "x")
 	if rr.code != 5 {
 		t.Errorf("exit = %d, want 5", rr.code)
 	}
-	if len(h.eng.Sent()) != before {
+	if len(h.fake.sent()) != before {
 		t.Error("a request went out during the cooldown")
 	}
 }
@@ -593,9 +610,7 @@ func TestSessionCheckOutcomes(t *testing.T) {
 		t.Run(tc.reason, func(t *testing.T) {
 			h := newHarness(t)
 			h.login()
-			h.fake.mu.Lock()
-			h.fake.reply = func() (string, []string) { return tc.ret + "::private upstream text", nil }
-			h.fake.mu.Unlock()
+			h.fake.setReply(func() (string, []string) { return tc.ret + "::private upstream text", nil })
 			st := decode[map[string]any](t, h.must("", "auth", "status", "--check").stdout)
 			valid, present := st["session_valid"]
 			if present != (tc.valid != nil) || valid != tc.valid || st["logged_in"] != (tc.valid == nil) ||
@@ -613,7 +628,10 @@ func TestSessionCheckOutcomes(t *testing.T) {
 func TestRefreshDetectsLostSession(t *testing.T) {
 	h := newHarness(t)
 	h.login()
-	h.eng.CookieHeader = "unb=2200000000001; _m_h5_tk=synthetic_1"
+	h.fake.setRenewal(func(w http.ResponseWriter) {
+		w.Header().Add("Set-Cookie", "_m_h5_tk=synthetic_1; Domain=.goofish.com; Path=/")
+		w.Header().Add("Set-Cookie", "cookie2=; Domain=.goofish.com; Path=/; Max-Age=0")
+	})
 	r := h.run("", "--error-format", "json", "auth", "refresh")
 	if r.code != 3 || decode[map[string]any](t, r.stderr)["reason"] != "session_missing" {
 		t.Fatalf("refresh = %+v", r)
@@ -635,7 +653,7 @@ func TestSessionCheckHTTPFailures(t *testing.T) {
 		t.Run(tc.reason, func(t *testing.T) {
 			h := newHarness(t)
 			h.login()
-			h.eng.Respond = func(string, string, []byte) (int, []byte) { return tc.status, nil }
+			h.fake.setStatus(tc.status)
 			st := decode[map[string]any](t, h.must("", "auth", "status", "--check").stdout)
 			if _, valid := st["session_valid"]; valid || st["logged_in"] != true || st["reason"] != tc.reason {
 				t.Fatalf("HTTP %d: status = %v", tc.status, st)

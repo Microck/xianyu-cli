@@ -7,9 +7,9 @@ Goofish has no password API worth using. Its web login is a QR code that the
 phone app approves, so the CLI supports that flow directly, plus a cookie
 import from a browser session you already have.
 
-Either way the cookies end up in the bundled
-[Galleton](https://github.com/Microck/galleton) session engine. The CLI itself
-never holds a cookie value.
+Either way the cookies end up in
+[Galleton](https://github.com/Microck/galleton), the session engine. The CLI
+itself never keeps a cookie value.
 
 ## QR login
 
@@ -101,7 +101,7 @@ import is removed from the vault, and the previous session stays.
 ## The session engine
 
 The cookies live in Galleton's encrypted vault at
-`$XDG_CONFIG_HOME/xianyu-cli/galleton/`, never in `credentials.toml`. The
+`$XDG_CONFIG_HOME/galleton/`, never in `credentials.toml`. The
 engine attaches them to every account request and keeps whatever Goofish sets
 in return.
 
@@ -113,9 +113,12 @@ in return.
   cannot be replaced by ordinary replies. A successful renewal can update
   or delete them. The CLI checks for the required session cookie before
   using the account and after a manual refresh.
-- **The engine runs only while commands do.** It starts with the first command
-  that needs the account and stops ten seconds after the last one exits. Every
-  command rotates the token on its own, so unattended renewal is optional.
+- **The engine starts and stops by itself.** The first login downloads it once
+  and checks its checksum. It starts with the first command that needs the
+  account and stops ten minutes after the last use. Every command rotates the
+  token on its own, so unattended renewal is optional.
+- **One engine serves every tool.** Other programs of yours that use Galleton
+  share it and its vault. Each one keeps its own sessions.
 
 ## Session commands
 
@@ -133,21 +136,20 @@ at its local value and reports `check_error` and `reason`.
 
 `auth refresh` rotates the mtop token. A successful refresh alone cannot
 confirm the account identity. If the engine reports `renewal_uncertain`,
-it has paused automatic renewal. Check `auth service status` before taking
+it has paused automatic renewal. Check `auth status --check` before taking
 further action.
 
 ## Renewal between commands
 
 ```bash
-xianyu auth service run       # foreground, for a container or another supervisor
-xianyu auth service enable    # a systemd user unit, started at login
+xianyu auth service enable    # keep the engine running from login on
 xianyu auth service status
-xianyu auth service disable   # remove the unit
-xianyu auth service stop      # stop an idle engine without deleting credentials
+xianyu auth service disable
 ```
 
-`enable` is Linux only. Elsewhere it refuses and points at `service run`. The
-unit carries the binary's absolute paths and `XIANYU_PROXY`, never a credential.
+`enable` adds a systemd user unit on Linux, a launch agent on macOS or a
+scheduled task on Windows. The service is shared, so `disable` also ends
+background renewal for other tools that use Galleton. Saved logins stay.
 
 ## Profiles
 

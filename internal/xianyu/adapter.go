@@ -21,11 +21,6 @@ var ProtectedCookies = []string{"cookie2", "unb", "sgcookie", "_tb_token_"}
 // MaxRequestBody bounds one managed request; mtop bodies are a few KiB.
 const MaxRequestBody = 1 << 20
 
-// AdapterProxyEnv is the environment variable the adapter's proxy_env names.
-// The engine reads the URL from it, so the variable name is all that is
-// written to adapters.json.
-const AdapterProxyEnv = "XIANYU_GALLETON_PROXY"
-
 type adapterResponse struct {
 	ExpiresInPointer string `json:"expires_in_pointer,omitempty"`
 	RequireSetCookie bool   `json:"require_set_cookie,omitempty"`
@@ -54,20 +49,25 @@ type adapterProvider struct {
 	CookieDomain           string            `json:"cookie_domain"`
 	ProtectedCookies       []string          `json:"protected_cookies"`
 	BlockSignatures        []blockSignature  `json:"block_signatures,omitempty"`
+	BlockPauseSeconds      int               `json:"block_pause_seconds"`
 	MinIntervalMS          int               `json:"min_interval_ms"`
 	KeepAlive              bool              `json:"keep_alive"`
 	MaxRequestBodyBytes    int               `json:"max_request_body_bytes"`
 	MaxResponseBodyBytes   int               `json:"max_response_body_bytes"`
-	ProxyEnv               string            `json:"proxy_env,omitempty"`
+	Proxy                  string            `json:"proxy,omitempty"`
 }
 
-// Adapter renders the session engine's configuration: one goofish provider
-// whose renewal is the guest-safe home feed call. withProxy makes the engine
-// route every renewal and account request through AdapterProxyEnv and never
-// directly; the environment holds the URL, so a proxy with credentials can
-// never land in the adapter file. interval is the CLI's request gap, which the
-// engine keeps between its own calls too.
-func Adapter(withProxy bool, interval time.Duration) ([]byte, error) {
+// Adapter is the goofish provider the CLI registers with the session engine.
+// Its renewal is the guest-safe home feed call. proxy, when set, is the only
+// route of every renewal and account request; it may hold credentials, because
+// the engine stores the provider encrypted. interval is the CLI's request gap,
+// which the engine keeps between its own calls too. cooldown is how long the
+// engine stops for all sessions after a blocked renewal, also when no command
+// runs that could tell it to.
+//
+// Saved sessions are bound to this definition. Changing anything but the proxy,
+// the pacing, the size limits or the block settings logs every user out.
+func Adapter(proxy string, interval, cooldown time.Duration) (json.RawMessage, error) {
 	blockStatuses := []int{200, 403, 418, 429}
 	p := adapterProvider{
 		Name:    Provider,
@@ -78,12 +78,11 @@ func Adapter(withProxy bool, interval time.Duration) ([]byte, error) {
 			"&timeout=20000&api=" + EPHomeFeed.API + "&sessionOption=AutoLoginOnly&spm_cnt=a21ybx.home.0.0",
 		RefreshMethod: "POST",
 		// No User-Agent on purpose. Goofish answers a browser identity with
-		// `mtop_partitioned_detect=1; Partitioned`, which Galleton 0.1.x
-		// rejects as an invalid rotation and then treats as a terminal
-		// protocol_error, killing the session. A default Go identity gets the
-		// same answer without that cookie, and the research found the user
-		// agent does not move the RGV587 verdict either way (IP reputation
-		// dominates), so nothing is lost by leaving it out.
+		// `mtop_partitioned_detect=1; Partitioned`, a kind of cookie the engine
+		// does not support. A default Go identity gets the same answer without
+		// that cookie, and the research found the user agent does not move the
+		// RGV587 verdict either way (IP reputation dominates), so nothing is
+		// lost by leaving it out.
 		RefreshHeaders: map[string]string{
 			"Content-Type": "application/x-www-form-urlencoded",
 			"Accept":       "application/json",
@@ -111,13 +110,12 @@ func Adapter(withProxy bool, interval time.Duration) ([]byte, error) {
 			{Status: blockStatuses, BodyContains: "x5sec"},
 			{Status: []int{403}, NotJSON: true},
 		},
+		BlockPauseSeconds:    int(cooldown / time.Second),
 		MinIntervalMS:        int(interval / time.Millisecond),
 		KeepAlive:            true,
 		MaxRequestBodyBytes:  MaxRequestBody,
 		MaxResponseBodyBytes: maxResponseBody,
+		Proxy:                proxy,
 	}
-	if withProxy {
-		p.ProxyEnv = AdapterProxyEnv
-	}
-	return json.MarshalIndent(map[string]any{"providers": []adapterProvider{p}}, "", "  ")
+	return json.Marshal(p)
 }

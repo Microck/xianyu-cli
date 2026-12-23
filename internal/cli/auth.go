@@ -1,7 +1,6 @@
 package cli
 
 import (
-	"bufio"
 	"cmp"
 	"context"
 	"errors"
@@ -13,11 +12,11 @@ import (
 	"strings"
 	"time"
 
+	galleton "github.com/Microck/galleton/client"
 	"github.com/Microck/galleton/cookiefile"
 	"github.com/spf13/cobra"
 
 	"github.com/Microck/xianyu-cli/internal/config"
-	"github.com/Microck/xianyu-cli/internal/galleton"
 	"github.com/Microck/xianyu-cli/internal/output"
 	"github.com/Microck/xianyu-cli/internal/throttle"
 	"github.com/Microck/xianyu-cli/internal/xianyu"
@@ -56,9 +55,10 @@ Alternatively, export the cookies of a logged-in goofish.com tab (Cookie-Editor
 or a Netscape cookies.txt) and pass --cookies FILE or --cookies-stdin. A
 whole-browser export is fine: only goofish and taobao cookies are kept.
 
-Either way the cookies go into the bundled Galleton session engine's encrypted
-vault, never into credentials.toml. The engine attaches them to every request
-and keeps the mtop token it rotates.
+Either way the cookies are kept encrypted on this machine, never in
+credentials.toml. The first login downloads the session engine that keeps them,
+once, and checks it against a checksum. The engine attaches the cookies to every
+request and keeps the mtop token it rotates.
 
 Examples:
   xianyu auth login
@@ -117,6 +117,12 @@ func (a *App) qrLogin(ctx context.Context, timeout time.Duration) error {
 	p, err := xianyu.NewPassport(a.Proxy)
 	if err != nil {
 		return err
+	}
+	if a.hasOtherProfile() {
+		// Refuse another proxy now, not after the user has scanned the code.
+		if _, err := a.galletonClient(ctx, false); err != nil {
+			return managedError(err)
+		}
 	}
 	p.Gate = a.Gate
 	p.Notice = func(s string) { fmt.Fprintln(a.Stderr, "xianyu: "+s) }
@@ -215,7 +221,7 @@ type authStatus struct {
 	Cooldown      *throttle.Status `json:"cooldown,omitempty"`
 }
 
-// engineState is the non-secret session metadata the Galleton daemon keeps.
+// engineState is the non-secret session metadata the session engine keeps.
 type engineState struct {
 	Status        string     `json:"status"`
 	LastRefresh   *time.Time `json:"last_refresh,omitempty"`
@@ -293,7 +299,11 @@ func (a *App) authRefreshCmd() *cobra.Command {
 		Use:   "refresh",
 		Short: "Rotate the mtop token now",
 		Long: `Ask the session engine to rotate a stale mtop token now. A successful
-renewal does not prove that the account is still signed in.`,
+renewal does not prove that the account is still signed in.
+
+It also moves the saved logins to the proxy in effect now. Use it after
+XIANYU_PROXY changed: other commands refuse to send a login through another
+proxy than the one it was saved with.`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if err := a.requireSession(); err != nil {
@@ -302,6 +312,7 @@ renewal does not prove that the account is still signed in.`,
 			if err := a.Gate.Wait(cmd.Context()); err != nil {
 				return err
 			}
+			a.Account.replace = true
 			if err := a.Account.Renew(cmd.Context()); err != nil {
 				return err
 			}
@@ -441,7 +452,7 @@ func openCookieFile(path string) (*os.File, error) {
 
 // readCookieExport parses an export with galleton's cookiefile package,
 // narrowed to the goofish and taobao hosts. The account id is not taken from
-// the export: managedLogin proves the session with a real call and records the
+// the export: importSession proves the session with a real call and records the
 // id that call answers for.
 func readCookieExport(r io.Reader, domain string) ([]cookiefile.Cookie, error) {
 	hosts := append([]string{}, authCookieHosts...)
@@ -459,25 +470,4 @@ func readCookieExport(r io.Reader, domain string) ([]cookiefile.Cookie, error) {
 		return nil, errors.New("no `cookie2` (session) in the export; the tab was not logged in")
 	}
 	return cookies, nil
-}
-
-// offerRenewalService is the post-login question about background renewal.
-// want is "on", "off" or "" to ask.
-func (a *App) offerRenewalService(ctx context.Context, want string) error {
-	if want == "" {
-		if !a.Interactive || galleton.Configured() {
-			return nil
-		}
-		fmt.Fprint(a.Stderr, "Keep the session renewed in the background? [y/N] ")
-		line, _ := bufio.NewReader(a.Stdin).ReadString('\n')
-		s := strings.ToLower(strings.TrimSpace(line))
-		if s != "y" && s != "yes" {
-			return nil
-		}
-		want = "on"
-	}
-	if want != "on" {
-		return nil
-	}
-	return a.enableService(ctx)
 }

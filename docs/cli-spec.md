@@ -74,7 +74,7 @@ available after renewal.
 | `item` | `--guest`, `--seller` (pretty only), `--agent NAME[,NAME...]` (adds `agent_links`; default the config's `default_agent`; no request) |
 | `user items`, `me listings`, `me favorites` | `--page` (from 1), `--limit` (1..50, the page size: `--page 2 --limit 5` is rows 6-10) |
 | `auth login` | `--cookies FILE`, `--cookies-stdin`, `--timeout`, `--service`, `--no-service`, `--domain` |
-| `auth service` | `run`, `enable`, `disable`, `status`, `stop`; `enable`/`disable` print one JSON document |
+| `auth service` | `enable`, `disable`, `status`; each prints one JSON document with `startup_enabled` and `note`. The service is shared with other tools that use Galleton |
 | `auth status` | `--check` |
 | `auth logout`, `profile remove`, `cooldown clear` | `--yes` |
 | `config set` | five keys (`default_profile`, `request_interval`, `proxy`, `currency`, `default_agent`); validated before writing: interval floor 350ms, proxy without credentials, a three-letter currency code, an agent that has a Xianyu link, known keys only. Values are strings, so a profile named `true` stays a name |

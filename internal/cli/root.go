@@ -15,10 +15,10 @@ import (
 	"syscall"
 	"time"
 
+	galleton "github.com/Microck/galleton/client"
 	"github.com/spf13/cobra"
 
 	"github.com/Microck/xianyu-cli/internal/config"
-	"github.com/Microck/xianyu-cli/internal/galleton"
 	"github.com/Microck/xianyu-cli/internal/output"
 	"github.com/Microck/xianyu-cli/internal/rates"
 	"github.com/Microck/xianyu-cli/internal/throttle"
@@ -33,7 +33,7 @@ type App struct {
 	Creds   config.Credentials
 	Profile string
 	Client  *xianyu.Client
-	// Account is the logged-in profile's session in the Galleton daemon; nil
+	// Account is the logged-in profile's session in the session engine; nil
 	// when the profile has none.
 	Account *managedAccount
 	// Gate is the shared cooldown, pacing and budget for the gateway.
@@ -42,7 +42,8 @@ type App struct {
 	// through, without credentials; a zero Proxy means a direct connection.
 	Proxy   xianyu.Proxy
 	Printer output.Printer
-	// sessionClient is this invocation's lease on the session engine.
+	// sessionClient is this invocation's connection to the session engine, nil
+	// until a command needs it.
 	sessionClient *galleton.Client
 
 	Stdout io.Writer
@@ -75,20 +76,7 @@ type App struct {
 
 // Execute runs the CLI and returns the process exit code.
 func Execute(version string, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
-	// The bundled session engine's host process is this same executable.
-	if handled, err := galleton.HandleHost(args); handled {
-		if err != nil {
-			fmt.Fprintln(stderr, "xianyu: session host:", err)
-			return 1
-		}
-		return 0
-	}
 	app := &App{Version: version, Stdin: stdin, Stdout: stdout, Stderr: stderr}
-	defer func() {
-		if app.sessionClient != nil {
-			app.sessionClient.Close()
-		}
-	}()
 	root := app.rootCmd()
 	root.SetArgs(args)
 	root.SetIn(stdin)
@@ -129,8 +117,8 @@ Output is JSON by default so every command pipes into jq. Use --format pretty
 for humans. Errors go to stderr; exit codes are documented in docs/cli-spec.md.
 
 Login is a QR code you scan with the Xianyu app, or a cookie export from a
-logged-in browser. The cookies live in the bundled Galleton session engine's
-encrypted vault, never in credentials.toml.
+logged-in browser. The cookies are kept encrypted on this machine, never in
+credentials.toml.
 
 Examples:
   xianyu auth login
@@ -236,11 +224,6 @@ func UseThrottleClock(c throttle.Clock) func() {
 // A bad request_interval or proxy does not fail here: it fails every request
 // (nothing goes out, least of all direct), so `xianyu config set` can still fix
 // it.
-// useGateway points the client at a gateway, resolves the one proxy every
-// Goofish request goes through, and puts every request behind the shared gate.
-// A bad request_interval or proxy does not fail here: it fails every request
-// (nothing goes out, least of all direct), so `xianyu config set` can still fix
-// it.
 func (a *App) useGateway(base string) {
 	a.Client.Base = base
 	a.Proxy = xianyu.ResolveProxy(os.Getenv("XIANYU_PROXY"), a.Cfg.Proxy)
@@ -263,22 +246,22 @@ func (a *App) useGateway(base string) {
 		// user first, and an engine that cannot be reached is a warning, never
 		// a slower error.
 		OnBlock: func(left time.Duration) {
-			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 			defer cancel()
-			c := a.engineForCooldown(ctx)
-			if c == nil {
-				return
+			c, err := a.galletonIfPresent(ctx)
+			if err == nil && c != nil {
+				err = a.pauseForCooldown(ctx, c)
 			}
-			if perr := a.reconcileCooldown(ctx, c, false); perr != nil {
-				fmt.Fprintf(a.Stderr, "xianyu: the session engine could not be paused for the cooldown: %v\n", perr)
+			if err != nil {
+				fmt.Fprintf(a.Stderr, "xianyu: the session engine could not be paused for the cooldown: %v\n", err)
 			}
 		},
 	})
 	a.Client.Gate = a.Gate
 }
 
-// attachSession binds the active profile's session in the Galleton daemon.
-// It stays offline: the daemon starts on the first request that needs it.
+// attachSession binds the active profile's session in the session engine.
+// It stays offline: the engine starts on the first request that needs it.
 func (a *App) attachSession() error {
 	a.Account = nil
 	a.Client.Account = nil

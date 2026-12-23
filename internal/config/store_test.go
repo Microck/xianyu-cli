@@ -4,6 +4,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"slices"
 	"sync"
 	"testing"
 	"time"
@@ -103,6 +104,22 @@ func TestStoreAcknowledgeDropsOnlyTheDeleted(t *testing.T) {
 	entry := creds.Profiles["default"]
 	if len(entry.Replaced) != 0 {
 		t.Errorf("replaced = %v, want the deleted id acknowledged", entry.Replaced)
+	}
+}
+
+// TestStoreLoginKeepsWhatIsStillQueued: a second login must not forget that the
+// session an earlier one replaced is still to be deleted.
+func TestStoreLoginKeepsWhatIsStillQueued(t *testing.T) {
+	s := newStore(t)
+	if _, err := s.Login(context.Background(), "default", session("second"), []string{"first"}); err != nil {
+		t.Fatal(err)
+	}
+	creds, err := s.Login(context.Background(), "default", session("third"), []string{"second"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := creds.Profiles["default"].Replaced; !slices.Equal(got, []string{"first", "second"}) {
+		t.Errorf("replaced = %v", got)
 	}
 }
 

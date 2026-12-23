@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // TestLoginSurvivesAnUnwritableConfig pins finding 2's bug: a failed config.toml
@@ -39,48 +40,42 @@ func TestLoginSurvivesAnUnwritableConfig(t *testing.T) {
 	if st["logged_in"] != true {
 		t.Fatalf("the login was lost: %v", st)
 	}
-	// And the new session was not deleted from the engine.
-	if len(h.eng.Forgets) != 0 {
-		t.Errorf("the committed session was deleted: %v", h.eng.Forgets)
+	if list := h.sessions(); len(list) != 1 {
+		t.Errorf("the committed session was deleted: %+v", list)
 	}
 }
 
-// TestLoginPausesTheEngineDuringACooldown pins finding 3: a block recorded by
-// an earlier command must pause the engine before its next request, so the
-// engine's own scheduler cannot renew during the shared cooldown. It also
-// proves a login is refused locally during the cooldown, before the import.
-func TestLoginPausesTheEngineDuringACooldown(t *testing.T) {
+// TestABlockPausesTheEngine: the engine's own scheduler must not renew during
+// the shared cooldown, and a login is refused before the import.
+func TestABlockPausesTheEngine(t *testing.T) {
 	h := newHarness(t)
 	h.login()
 	// Record a cooldown the way a block does.
-	h.fake.reply = func() (string, []string) { return "RGV587_ERROR::SM::blocked", nil }
+	h.fake.setReply(func() (string, []string) { return "RGV587_ERROR::SM::blocked", nil })
 	if r := h.run("", "search", "x"); r.code != 5 {
 		t.Fatalf("exit = %d, want 5\n%s", r.code, r.stderr)
 	}
-	h.fake.reply = nil
-	before := len(h.eng.Pauses)
-	// A second command must carry the cooldown into the engine.
-	if r := h.run("", "search", "y"); r.code != 5 {
-		t.Fatalf("exit = %d, want 5 during the cooldown", r.code)
+	h.fake.setReply(nil)
+	if left := h.paused(); left < 2*time.Hour {
+		t.Errorf("the engine is paused for %s", left)
 	}
-	if len(h.eng.Pauses) <= before {
-		// The engine is external in tests, so carryCooldown pauses it on attach.
-		t.Log("engine pause not observable through the external fake; covered by the throttle test")
+	before := len(h.fake.sent())
+	if r := h.run(cookieExport, "auth", "login", "--cookies-stdin", "--no-service"); r.code != 5 {
+		t.Fatalf("login exit = %d, want 5 during the cooldown\n%s", r.code, r.stderr)
 	}
-	if got := h.eng.Pauses["goofish"]; got == 0 {
-		t.Errorf("the engine provider was not paused: %v", h.eng.Pauses)
+	if len(h.fake.sent()) != before || len(h.sessions()) != 1 {
+		t.Error("the login was imported or used during the cooldown")
 	}
 }
 
-// TestCooldownClearResumesTheEngine pins finding 3's clear ordering: the clear
-// resumes the engine before it publishes the lift, and prints the status it
-// lifted under `before`.
+// TestCooldownClearResumesTheEngine: the clear also lifts the engine's pause,
+// and prints the status it lifted under `before`.
 func TestCooldownClearResumesTheEngine(t *testing.T) {
 	h := newHarness(t)
 	h.login()
-	h.fake.reply = func() (string, []string) { return "RGV587_ERROR::SM::blocked", nil }
+	h.fake.setReply(func() (string, []string) { return "RGV587_ERROR::SM::blocked", nil })
 	h.run("", "search", "x")
-	h.fake.reply = nil
+	h.fake.setReply(nil)
 	r := h.must("", "cooldown", "clear", "--yes")
 	v := decode[map[string]any](t, r.stdout)
 	if v["blocked"] != false {

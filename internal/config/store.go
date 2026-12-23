@@ -32,7 +32,8 @@ type Store struct {
 func (s Store) Login(ctx context.Context, profile string, session Session, replaced []string) (Credentials, error) {
 	return s.update(ctx, func(c *Credentials) error {
 		session.Replaced = append([]string(nil), session.Replaced...)
-		for _, id := range replaced {
+		// A session that an earlier login replaced may still wait for deletion.
+		for _, id := range slices.Concat(c.Profiles[profile].Replaced, replaced) {
 			if id != "" && id != session.GalletonID && !slices.Contains(session.Replaced, id) {
 				session.Replaced = append(session.Replaced, id)
 			}

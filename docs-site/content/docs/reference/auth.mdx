@@ -29,8 +29,8 @@ check omits `session_valid` and reports `reason` and `check_error`.
 <Usage command="auth refresh" />
 
 Asks the engine to renew the mtop token now and checks that the session
-cookie remains available. See [Troubleshooting](/docs/troubleshooting)
-before requesting another login.
+cookie remains available. It also moves saved logins to the current proxy. See
+[Troubleshooting](/docs/troubleshooting) before requesting another login.
 
 <Flags command="auth refresh" />
 
@@ -51,8 +51,9 @@ Forgets the active profile's session and keeps its config. It never prompts, so
 
 <Usage command="auth service enable" />
 
-Installs a systemd user unit on Linux and refuses elsewhere. The unit carries
-the binary's absolute paths and `XIANYU_PROXY`, never a credential.
+Keeps the engine running from OS login on: a systemd user unit on Linux, a
+launch agent on macOS, a scheduled task on Windows. Other tools that use
+Galleton share this service.
 
 <Flags command="auth service enable" />
 
@@ -60,7 +61,7 @@ the binary's absolute paths and `XIANYU_PROXY`, never a credential.
 
 <Usage command="auth service disable" />
 
-Removes the unit. The engine keeps running until it goes idle.
+Removes the service, also for other tools that share it. Saved logins stay.
 
 <Flags command="auth service disable" />
 
@@ -68,22 +69,6 @@ Removes the unit. The engine keeps running until it goes idle.
 
 <Usage command="auth service status" />
 
-Inspects the engine without starting it.
+Shows whether the service is enabled. Starts nothing.
 
 <Flags command="auth service status" />
-
-### run
-
-<Usage command="auth service run" />
-
-Keeps renewal running in the foreground, for a container or another supervisor.
-
-<Flags command="auth service run" />
-
-### stop
-
-<Usage command="auth service stop" />
-
-Stops an idle engine without deleting credentials.
-
-<Flags command="auth service stop" />

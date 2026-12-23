@@ -27,8 +27,8 @@ selected profile. For `token_rejected`, the CLI already retried once.
 Use `xianyu auth refresh` to request a new mtop token.
 
 For `renewal_uncertain`, `engine_access` or `configuration_error`, check
-`xianyu auth service status` and the service configuration. A failed
-identity check or an HTTP refusal alone cannot establish expiry.
+`xianyu auth status --check`. A failed identity check or an HTTP refusal alone
+cannot establish expiry.
 
 ## Blocked (exit 5)
 
@@ -73,16 +73,18 @@ or type it in. `--timeout` bounds the wait.
 
 ## The login expires every few commands
 
-The engine renews the token while commands run and stops ten seconds after the
-last one exits. To keep it renewing between commands:
+The engine renews the token while it runs and stops ten minutes after the last
+use. To keep it renewing between commands:
 
 ```bash
-xianyu auth service enable    # linux with systemd
+xianyu auth service enable
 xianyu auth service status
 ```
 
-`auth service run` does the same in the foreground for a container or another
-supervisor.
+## "the saved login uses another proxy" (exit 2)
+
+The proxy changed since the last login. Run `xianyu auth refresh` to move the
+saved logins to the current one, or set the old proxy again.
 
 ## "config.toml is world-readable" when setting a proxy
 

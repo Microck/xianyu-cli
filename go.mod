@@ -3,7 +3,7 @@ module github.com/Microck/xianyu-cli
 go 1.25.0
 
 require (
-	github.com/Microck/galleton v0.1.2
+	github.com/Microck/galleton v0.2.1
 	github.com/adrg/xdg v0.5.3
 	github.com/chromedp/chromedp v0.24.8
 	github.com/mattn/go-runewidth v0.0.21

@@ -128,7 +128,7 @@ xianyu auth login        [flags]
 xianyu auth status       [--check]
 xianyu auth refresh
 xianyu auth logout       [--yes]
-xianyu auth service      run | enable | disable | status | stop
+xianyu auth service      enable | disable | status
 ```
 
 | flag | meaning |
@@ -143,7 +143,9 @@ xianyu auth service      run | enable | disable | status | stop
 `--no-service`. `auth status --check` checks the account identity. An
 inconclusive check omits `session_valid` and reports `check_error` and `reason`.
 Without `--check`, status reads local metadata. `auth logout` never prompts,
-so its `--yes` is only for symmetry.
+so its `--yes` is only for symmetry. `auth refresh` also moves saved logins to
+the current proxy. `auth service` controls background renewal, which is shared
+with other tools that use Galleton.
 
 The QR flow, the export formats and the session engine:
 [authentication.md](authentication.md).

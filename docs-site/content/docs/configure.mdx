@@ -83,8 +83,9 @@ All Goofish traffic goes through the proxy, the session engine's renewals
 included. If the proxy is unreachable the request fails with exit `6`. The CLI
 never falls back to a direct connection.
 
-A running engine keeps the proxy it started with. A command configured with a
-different proxy refuses to attach rather than sending through the wrong route.
+Your saved logins keep the proxy they were last connected with. After a change
+of `XIANYU_PROXY`, run `xianyu auth refresh` to move them. Until then commands
+stop rather than use the wrong route. `config set proxy` moves them itself.
 
 ## Global flags
 
